@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — Мои деньги{% endblock %}
+{% block content %}
+<div class="card auth">
+  <h1>Регистрация</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {% for field in [form.username, form.email, form.password, form.password2] %}
+      <label>{{ field.label }} {{ field() }}
+        {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+      </label>
+    {% endfor %}
+    {{ form.submit(class="btn") }}
+  </form>
+  <p class="muted">Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a></p>
+</div>
+{% endblock %}

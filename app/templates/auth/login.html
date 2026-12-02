@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Вход — Мои деньги{% endblock %}
+{% block content %}
+<div class="card auth">
+  <h1>Вход</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <label>{{ form.username.label }} {{ form.username(autofocus=true) }}</label>
+    <label>{{ form.password.label }} {{ form.password() }}</label>
+    {{ form.submit(class="btn") }}
+  </form>
+  <p class="muted">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a></p>
+</div>
+{% endblock %}

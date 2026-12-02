@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Главная — Мои деньги{% endblock %}
+{% block content %}
+<h1>Главная панель</h1>
+
+<div class="stats">
+  <div class="card"><span class="muted">Доходы</span><strong class="income">{{ "%.2f"|format(income) }} ₸</strong></div>
+  <div class="card"><span class="muted">Расходы</span><strong class="expense">{{ "%.2f"|format(expense) }} ₸</strong></div>
+  <div class="card"><span class="muted">Остаток</span><strong>{{ "%.2f"|format(balance) }} ₸</strong></div>
+</div>
+
+<h2>Последние операции</h2>
+{% if operations %}
+<table>
+  <tr><th>Дата</th><th>Категория</th><th>Комментарий</th><th>Сумма</th></tr>
+  {% for op in operations %}
+  <tr>
+    <td>{{ op.date.strftime('%d.%m.%Y') }}</td>
+    <td>{{ op.category.name if op.category else "—" }}</td>
+    <td>{{ op.comment }}</td>
+    <td class="{{ op.kind }}">{{ "+" if op.kind == "income" else "−" }}{{ "%.2f"|format(op.amount) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">Пока нет операций. Добавление операций появится на неделе 2.</p>
+{% endif %}
+{% endblock %}
