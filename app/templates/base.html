@@ -3,28 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Expense Management{% endblock %}</title>
+  <title>{% block title %}{{ title ~ ' — ' if title }}Мои деньги{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script>
+    // Тема применяется до отрисовки, чтобы не было вспышки
+    try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
 </head>
-<body>
-  <header class="topbar">
-    <a class="logo" href="{{ url_for('main.dashboard') }}">Мои деньги</a>
-    {% if current_user.is_authenticated %}
-    <nav>
-      <a href="{{ url_for('main.dashboard') }}">Главная</a>
-      <a href="{{ url_for('operations.index') }}">Операции</a>
-      <a href="{{ url_for('categories.index') }}">Категории</a>
-      <a href="{{ url_for('budget.index') }}">Бюджет</a>
-      <a href="{{ url_for('auth.logout') }}">Выйти ({{ current_user.username }})</a>
-    </nav>
-    {% endif %}
-  </header>
+{% set section = request.blueprint %}
+<body class="{{ 'has-shell' if current_user.is_authenticated else 'no-shell' }}">
+  {% macro icon(name) -%}
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    {%- if name == 'home' %}<path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>
+    {%- elif name == 'ops' %}<path d="M5 7h11M5 7l3-3M5 7l3 3M19 17H8m11 0-3-3m3 3-3 3"/>
+    {%- elif name == 'cat' %}<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"/>
+    {%- elif name == 'budget' %}<path d="M12 3a9 9 0 1 0 9 9h-9z M14 3.2V10h6.8A9 9 0 0 0 14 3.2z"/>
+    {%- elif name == 'out' %}<path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 8l-4 4 4 4M6 12h10"/>
+    {%- elif name == 'moon' %}<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>
+    {%- endif %}
+  </svg>
+  {%- endmacro %}
 
-  <main class="container">
+  {% if current_user.is_authenticated %}
+  <aside class="rail">
+    <a class="brand" href="{{ url_for('main.dashboard') }}" aria-label="Мои деньги, на главную">
+      <span class="brand-mark">₸</span>
+      <span class="brand-name">Мои<br>деньги</span>
+    </a>
+    <nav class="nav" aria-label="Основное меню">
+      <a href="{{ url_for('main.dashboard') }}" {% if section == 'main' %}aria-current="page"{% endif %}>{{ icon('home') }}<span>Главная</span></a>
+      <a href="{{ url_for('operations.index') }}" {% if section == 'operations' %}aria-current="page"{% endif %}>{{ icon('ops') }}<span>Операции</span></a>
+      <a href="{{ url_for('categories.index') }}" {% if section == 'categories' %}aria-current="page"{% endif %}>{{ icon('cat') }}<span>Категории</span></a>
+      <a href="{{ url_for('budget.index') }}" {% if section == 'budget' %}aria-current="page"{% endif %}>{{ icon('budget') }}<span>Бюджет</span></a>
+    </nav>
+    <div class="rail-foot">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Сменить тему">{{ icon('moon') }}<span>Тема</span></button>
+      <div class="me">
+        <span class="avatar" aria-hidden="true">{{ current_user.username[:1]|upper }}</span>
+        <span class="me-name">{{ current_user.username }}</span>
+        <a class="me-out" href="{{ url_for('auth.logout') }}" title="Выйти" aria-label="Выйти">{{ icon('out') }}</a>
+      </div>
+    </div>
+  </aside>
+  {% endif %}
+
+  <main class="page">
     {% with messages = get_flashed_messages(with_categories=true) %}
-      {% for category, message in messages %}
-        <div class="flash flash-{{ category }}">{{ message }}</div>
-      {% endfor %}
+      {% if messages %}
+      <div class="flashes" role="status">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
