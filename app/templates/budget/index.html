@@ -1,5 +1,61 @@
 {% extends "base.html" %}
+{% block title %}Бюджет — Мои деньги{% endblock %}
 {% block content %}
-<h1>{{ title }}</h1>
-<p class="muted">Раздел в разработке.</p>
+<div class="page-head">
+  <h1>Бюджет</h1>
+  <nav class="month-nav">
+    <a href="{{ url_for('budget.index', month=prev_month) }}">←</a>
+    <strong>{{ month_name }}</strong>
+    <a href="{{ url_for('budget.index', month=next_month) }}">→</a>
+  </nav>
+</div>
+
+{% for r in rows %}
+<div class="card budget-row status-{{ r.status }}">
+  <div class="budget-head">
+    <strong>
+      {% if r.budget.category %}<span class="dot" style="background: {{ r.budget.category.color }}"></span>{{ r.budget.category.label }}{% else %}Общий лимит на месяц{% endif %}
+    </strong>
+    <span>{{ r.spent|money }} из {{ r.limit|money }}</span>
+  </div>
+  <div class="progress"><div style="width: {{ [r.percent, 100]|min }}%"></div></div>
+  <div class="budget-foot">
+    <span class="muted">
+      {% if r.status == 'over' %}⚠ Лимит превышен на {{ (-r.left)|money }}
+      {% elif r.status == 'warn' %}⚠ Израсходовано {{ r.percent }}%, осталось {{ r.left|money }}
+      {% else %}Осталось {{ r.left|money }} ({{ 100 - r.percent }}%){% endif %}
+    </span>
+    <form method="post" action="{{ url_for('budget.delete', budget_id=r.budget.id) }}" data-confirm="Удалить лимит?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="link danger">Удалить</button>
+    </form>
+  </div>
+</div>
+{% else %}
+<p class="muted">На {{ month_name|lower }} лимиты не заданы.</p>
+{% endfor %}
+
+<div class="two-col">
+  <form class="card form-grid" method="post" action="{{ url_for('budget.save') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="month" value="{{ month }}">
+    <h2 class="wide">Задать лимит</h2>
+    <label>Категория
+      <select name="category_id">
+        <option value="">Общий лимит на все расходы</option>
+        {% for c in categories %}<option value="{{ c.id }}">{{ c.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Лимит на месяц <input type="text" name="limit_amount" inputmode="decimal" required></label>
+    <p class="wide muted small">Если лимит для категории уже есть, он обновится.</p>
+    <div class="wide actions"><button class="btn" type="submit">Сохранить</button></div>
+  </form>
+  <form class="card" method="post" action="{{ url_for('budget.copy_previous') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="month" value="{{ month }}">
+    <h2>Как в прошлом месяце</h2>
+    <p class="muted">Скопировать лимиты за {{ prev_month_name|lower }} в этот месяц. Уже заданные лимиты не изменятся.</p>
+    <button class="btn btn-light" type="submit">Скопировать лимиты</button>
+  </form>
+</div>
 {% endblock %}

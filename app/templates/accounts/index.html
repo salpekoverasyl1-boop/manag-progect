@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Счета — Мои деньги{% endblock %}
+{% block content %}
+<h1>Счета</h1>
+
+<div class="stats">
+  {% for a in accounts %}
+  <div class="card">
+    <span class="muted">{{ kinds.get(a.kind, a.kind) }} · <a href="{{ url_for('accounts.edit', acc_id=a.id) }}">{{ a.name }}</a></span>
+    <strong class="{{ 'expense' if balances[a.id] < 0 }}">{{ balances[a.id]|money }}</strong>
+    <a class="small" href="{{ url_for('operations.index', account=a.id) }}">Операции по счёту</a>
+  </div>
+  {% endfor %}
+  <div class="card highlight"><span class="muted">Всего на счетах</span><strong>{{ total|money }}</strong></div>
+</div>
+
+<div class="two-col">
+  <form class="card form-grid" method="post" action="{{ url_for('accounts.transfer') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="wide">Перевод между счетами</h2>
+    <label>Откуда <select name="from_account_id">{% for a in accounts %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select></label>
+    <label>Куда <select name="to_account_id">{% for a in accounts %}<option value="{{ a.id }}" {{ 'selected' if loop.index == 2 }}>{{ a.name }}</option>{% endfor %}</select></label>
+    <label>Сумма <input type="text" name="amount" inputmode="decimal" required></label>
+    <label>Дата <input type="date" name="date" value="{{ today }}"></label>
+    <label class="wide">Комментарий <input type="text" name="comment" maxlength="255"></label>
+    <div class="wide actions"><button class="btn" type="submit" {{ 'disabled' if accounts|length < 2 }}>Перевести</button></div>
+  </form>
+
+  <form class="card form-grid" method="post" action="{{ url_for('accounts.create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2 class="wide">Новый счёт</h2>
+    <label>Название <input type="text" name="name" maxlength="64" required></label>
+    <label>Тип <select name="kind">{% for k, v in kinds.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+    <label class="wide">Начальный остаток <input type="text" name="initial_balance" inputmode="decimal" value="0"></label>
+    <div class="wide actions"><button class="btn" type="submit">Добавить</button></div>
+  </form>
+</div>
+
+<h2>Последние переводы</h2>
+{% if transfers %}
+<div class="table-wrap">
+<table>
+  <tr><th>Дата</th><th>Откуда</th><th>Куда</th><th>Комментарий</th><th class="num">Сумма</th><th></th></tr>
+  {% for t in transfers %}
+  <tr>
+    <td>{{ t.date.strftime('%d.%m.%Y') }}</td>
+    <td>{{ t.from_account.name }}</td>
+    <td>{{ t.to_account.name }}</td>
+    <td>{{ t.comment or '' }}</td>
+    <td class="num">{{ t.amount|money }}</td>
+    <td class="row-actions">
+      <form method="post" action="{{ url_for('accounts.delete_transfer', t_id=t.id) }}" data-confirm="Отменить перевод?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link danger" title="Отменить">✕</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}
+<p class="muted">Переводов пока не было.</p>
+{% endif %}
+{% endblock %}

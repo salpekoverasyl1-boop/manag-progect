@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Expense Management{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/features.css') }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
   <header class="topbar">
@@ -13,8 +15,13 @@
     <nav>
       <a href="{{ url_for('main.dashboard') }}">Главная</a>
       <a href="{{ url_for('operations.index') }}">Операции</a>
+      <a href="{{ url_for('accounts.index') }}">Счета</a>
       <a href="{{ url_for('categories.index') }}">Категории</a>
       <a href="{{ url_for('budget.index') }}">Бюджет</a>
+      <a href="{{ url_for('recurring.index') }}">Регулярные</a>
+      <a href="{{ url_for('goals.index') }}">Цели</a>
+      <a href="{{ url_for('reports.index') }}">Отчёты</a>
+      <a href="{{ url_for('profile.index') }}">Профиль</a>
       <a href="{{ url_for('auth.logout') }}">Выйти ({{ current_user.username }})</a>
     </nav>
     {% endif %}
@@ -30,5 +37,6 @@
   </main>
 
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,28 +1,127 @@
 {% extends "base.html" %}
 {% block title %}Главная — Мои деньги{% endblock %}
+{% macro change(value, good_when_up=True) %}
+  {% if value is not none %}
+    {% set up = value > 0 %}
+    <span class="change {{ 'good' if up == good_when_up else 'bad' }}">{{ '▲' if up else '▼' }} {{ value|abs }}% к прошлому месяцу</span>
+  {% else %}
+    <span class="change muted">нет данных за прошлый месяц</span>
+  {% endif %}
+{% endmacro %}
 {% block content %}
-<h1>Главная панель</h1>
-
-<div class="stats">
-  <div class="card"><span class="muted">Доходы</span><strong class="income">{{ "%.2f"|format(income) }} ₸</strong></div>
-  <div class="card"><span class="muted">Расходы</span><strong class="expense">{{ "%.2f"|format(expense) }} ₸</strong></div>
-  <div class="card"><span class="muted">Остаток</span><strong>{{ "%.2f"|format(balance) }} ₸</strong></div>
+<div class="page-head">
+  <h1>{{ month_name }}</h1>
+  <a class="btn btn-light" href="{{ url_for('reports.calendar') }}">Календарь</a>
 </div>
 
-<h2>Последние операции</h2>
+{% if recurring_created %}<div class="flash flash-success">Добавлено регулярных платежей: {{ recurring_created }}.</div>{% endif %}
+{% for r in alerts %}
+<div class="flash flash-error">
+  ⚠ {{ r.budget.category.label if r.budget.category else 'Общий бюджет' }}:
+  {% if r.status == 'over' %}лимит превышен на {{ (-r.left)|money }}{% else %}израсходовано {{ r.percent }}% лимита{% endif %}.
+  <a href="{{ url_for('budget.index') }}">К бюджету</a>
+</div>
+{% endfor %}
+
+<div class="stats">
+  <div class="card"><span class="muted">Доходы за месяц</span><strong class="income">{{ income|money }}</strong>{{ change(income_change, True) }}</div>
+  <div class="card"><span class="muted">Расходы за месяц</span><strong class="expense">{{ expense|money }}</strong>{{ change(expense_change, False) }}</div>
+  <div class="card"><span class="muted">Прибыль за месяц</span><strong class="{{ 'expense' if profit < 0 else 'income' }}">{{ profit|money }}</strong></div>
+  <div class="card"><span class="muted">Деньги на счетах</span><strong>{{ total_balance|money }}</strong></div>
+</div>
+
+<div class="stats">
+  <div class="card"><span class="muted">Средний расход в день</span><strong class="small-strong">{{ per_day|money }}</strong></div>
+  <div class="card"><span class="muted">Прогноз расходов на месяц</span><strong class="small-strong">{{ forecast|money }}</strong></div>
+  {% for a, b in balances %}
+  <div class="card"><span class="muted">{{ a.name }}</span><strong class="small-strong">{{ b|money }}</strong></div>
+  {% endfor %}
+</div>
+
+<div class="two-col">
+  <form class="card form-grid" method="post" action="{{ url_for('operations.create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ url_for('main.dashboard') }}">
+    <h2 class="wide">Быстрое добавление</h2>
+    <div class="kind-switch wide">
+      <label><input type="radio" name="kind" value="expense" checked> Расход</label>
+      <label><input type="radio" name="kind" value="income"> Доход</label>
+    </div>
+    <label>Сумма <input type="text" name="amount" inputmode="decimal" required></label>
+    <label>Дата <input type="date" name="date" value="{{ today }}" required></label>
+    <label>Категория
+      <select name="category_id" data-kind-filter>
+        <option value="">Без категории</option>
+        {% for c in categories %}<option value="{{ c.id }}" data-kind="{{ c.kind }}">{{ c.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Счёт
+      <select name="account_id">
+        <option value="">Не указан</option>
+        {% for a in accounts %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="wide">Комментарий <input type="text" name="comment" maxlength="255"></label>
+    <div class="wide actions"><button class="btn" type="submit">Добавить</button></div>
+  </form>
+
+  <div class="card">
+    <h2>Расходы по категориям</h2>
+    {% if pie_values %}
+      <div class="chart-box"><canvas id="pie"></canvas></div>
+    {% else %}
+      <p class="muted">В этом месяце расходов пока нет.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if goals %}
+<h2>Цели</h2>
+<div class="stats">
+  {% for g in goals %}
+  <a class="card plain" href="{{ url_for('goals.index') }}">
+    <span class="muted">{{ g.name }}</span>
+    <div class="progress progress-goal"><div style="width: {{ g.percent }}%"></div></div>
+    <span class="small">{{ g.percent }}% · {{ g.saved_amount|money }} из {{ g.target_amount|money }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="page-head">
+  <h2>Последние операции</h2>
+  <a href="{{ url_for('operations.index') }}">Все операции →</a>
+</div>
 {% if operations %}
+<div class="table-wrap">
 <table>
-  <tr><th>Дата</th><th>Категория</th><th>Комментарий</th><th>Сумма</th></tr>
+  <tr><th>Дата</th><th>Категория</th><th>Комментарий</th><th class="num">Сумма</th></tr>
   {% for op in operations %}
   <tr>
     <td>{{ op.date.strftime('%d.%m.%Y') }}</td>
-    <td>{{ op.category.name if op.category else "—" }}</td>
-    <td>{{ op.comment }}</td>
-    <td class="{{ op.kind }}">{{ "+" if op.kind == "income" else "−" }}{{ "%.2f"|format(op.amount) }}</td>
+    <td>{% if op.category %}<span class="dot" style="background: {{ op.category.color }}"></span>{{ op.category.label }}{% else %}—{% endif %}</td>
+    <td>{{ op.comment or '' }}</td>
+    <td class="num {{ op.kind }}">{{ "+" if op.kind == "income" else "−" }}{{ op.amount|money }}</td>
   </tr>
   {% endfor %}
 </table>
+</div>
 {% else %}
-<p class="muted">Пока нет операций. Добавление операций появится на неделе 2.</p>
+<p class="muted">Пока нет операций. Добавьте первую в форме выше.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if pie_values %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script>
+  new Chart(document.getElementById("pie"), {
+    type: "doughnut",
+    data: {
+      labels: {{ pie_labels|tojson }},
+      datasets: [{ data: {{ pie_values|tojson }}, backgroundColor: {{ pie_colors|tojson }} }]
+    },
+    options: { plugins: { legend: { position: "right" } }, maintainAspectRatio: false }
+  });
+</script>
 {% endif %}
 {% endblock %}

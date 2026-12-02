@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Цели — Мои деньги{% endblock %}
+{% block content %}
+<h1>Цели накоплений</h1>
+
+<div class="goals">
+{% for g in goals %}
+  {% set fc = g.forecast() %}
+  <div class="card goal">
+    <div class="budget-head">
+      <strong>{{ g.name }}</strong>
+      <span>{{ g.saved_amount|money }} из {{ g.target_amount|money }}</span>
+    </div>
+    <div class="progress progress-goal"><div style="width: {{ g.percent }}%"></div></div>
+    <p class="muted small">
+      {{ g.percent }}%{% if g.deadline %} · срок {{ g.deadline.strftime('%d.%m.%Y') }}{% endif %}
+      {% if g.percent >= 100 %} · ✅ достигнута
+      {% elif fc %} · при текущем темпе: {{ fc.strftime('%d.%m.%Y') }}{% if g.deadline and fc > g.deadline %} <span class="expense">(позже срока)</span>{% endif %}
+      {% else %} · пополните, чтобы увидеть прогноз{% endif %}
+    </p>
+    <div class="goal-actions">
+      <form method="post" action="{{ url_for('goals.contribute', goal_id=g.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="amount" inputmode="decimal" placeholder="Сумма" aria-label="Сумма пополнения">
+        <button class="btn" type="submit">Пополнить</button>
+      </form>
+      <form method="post" action="{{ url_for('goals.delete', goal_id=g.id) }}" data-confirm="Удалить цель «{{ g.name }}»?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link danger">Удалить</button>
+      </form>
+    </div>
+  </div>
+{% else %}
+  <p class="muted">Целей пока нет. Например: «Новое оборудование» или «Резерв на 3 месяца».</p>
+{% endfor %}
+</div>
+
+<form class="card form-grid" method="post" action="{{ url_for('goals.create') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2 class="wide">Новая цель</h2>
+  <label>Название <input type="text" name="name" maxlength="64" required></label>
+  <label>Сколько нужно <input type="text" name="target_amount" inputmode="decimal" required></label>
+  <label>Срок (необязательно) <input type="date" name="deadline"></label>
+  <div class="wide actions"><button class="btn" type="submit">Создать</button></div>
+</form>
+{% endblock %}

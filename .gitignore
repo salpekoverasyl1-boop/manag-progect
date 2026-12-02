@@ -7,3 +7,4 @@ venv/
 .env
 instance/*.db
 .DS_Store
+.pytest_cache/

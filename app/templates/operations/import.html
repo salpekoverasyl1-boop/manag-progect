@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Импорт операций — Мои деньги{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h1>Импорт операций из CSV</h1>
+  <p class="muted">Столбцы по порядку: {{ header|join("; ") }}. Разделитель — точка с запятой или запятая. Дата в формате ГГГГ-ММ-ДД, тип — «доход» или «расход». Новые категории создадутся сами. Файл, выгруженный через «Экспорт CSV», подходит без изменений.</p>
+  <form method="post" enctype="multipart/form-data" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="wide">Файл <input type="file" name="file" accept=".csv,text/csv" required></label>
+    <div class="wide actions">
+      <button class="btn" type="submit">Загрузить</button>
+      <a class="btn btn-light" href="{{ url_for('operations.index') }}">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

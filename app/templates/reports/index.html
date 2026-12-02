@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Отчёты — Мои деньги{% endblock %}
+{% macro cat_list(items, total) %}
+<div class="table-wrap">
+<table>
+  <tr><th>Категория</th><th class="num">Сумма</th><th class="num">Доля</th></tr>
+  {% for c, v in items %}
+  <tr>
+    <td>{% if c %}<span class="dot" style="background: {{ c.color }}"></span>{{ c.label }}{% else %}Без категории{% endif %}</td>
+    <td class="num">{{ v|money }}</td>
+    <td class="num">{{ ((v * 100 / total)|round(1)) if total else 0 }}%</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="3" class="muted">Нет данных за период.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endmacro %}
+{% block content %}
+<div class="page-head">
+  <h1>Отчёты</h1>
+  <div class="actions">
+    <a class="btn btn-light" href="{{ url_for('reports.year') }}">Итоги года</a>
+    <a class="btn btn-light" href="{{ url_for('reports.calendar') }}">Календарь</a>
+    <button class="btn btn-light" type="button" onclick="window.print()">Печать</button>
+  </div>
+</div>
+
+<form class="card filters" method="get">
+  <div class="presets">
+    <a class="{{ 'active' if preset in ('', 'month') }}" href="{{ url_for('reports.index') }}">Этот месяц</a>
+    <a class="{{ 'active' if preset == 'last_month' }}" href="{{ url_for('reports.index', preset='last_month') }}">Прошлый месяц</a>
+    <a class="{{ 'active' if preset == 'quarter' }}" href="{{ url_for('reports.index', preset='quarter') }}">Квартал</a>
+    <a class="{{ 'active' if preset == 'year' }}" href="{{ url_for('reports.index', preset='year') }}">Год</a>
+  </div>
+  <label>С <input type="date" name="date_from" value="{{ start.isoformat() }}"></label>
+  <label>По <input type="date" name="date_to" value="{{ end.isoformat() }}"></label>
+  <div class="filter-buttons"><button class="btn" type="submit">Показать</button></div>
+</form>
+
+<p class="muted">Период: {{ start.strftime('%d.%m.%Y') }} — {{ end.strftime('%d.%m.%Y') }} · операций: {{ count }}</p>
+<div class="stats">
+  <div class="card"><span class="muted">Доходы</span><strong class="income">{{ income|money }}</strong></div>
+  <div class="card"><span class="muted">Расходы</span><strong class="expense">{{ expense|money }}</strong></div>
+  <div class="card"><span class="muted">Прибыль</span><strong class="{{ 'expense' if profit < 0 else 'income' }}">{{ profit|money }}</strong></div>
+  <div class="card"><span class="muted">Рентабельность</span><strong>{{ margin ~ '%' if margin is not none else '—' }}</strong></div>
+  <div class="card"><span class="muted">Средний расход в день</span><strong>{{ per_day|money }}</strong></div>
+</div>
+
+<div class="card">
+  <h2>Доходы и расходы за 12 месяцев</h2>
+  <div class="chart-box chart-wide"><canvas id="bars"></canvas></div>
+</div>
+
+<h2>Топ-5 статей расходов</h2>
+{% if top5 %}
+<div class="card">
+  {% for c, v in top5 %}
+  <div class="top-row">
+    <span>{{ loop.index }}. {{ c.label if c else 'Без категории' }}</span>
+    <div class="progress"><div style="width: {{ (v * 100 / top5[0][1])|int }}%; background: {{ c.color if c else '#b0b8c4' }}"></div></div>
+    <span class="num">{{ v|money }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}<p class="muted">Нет расходов за период.</p>{% endif %}
+
+<div class="two-col">
+  <div><h2>Расходы по категориям</h2>{{ cat_list(exp_cats, expense) }}</div>
+  <div><h2>Доходы по категориям</h2>{{ cat_list(inc_cats, income) }}</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script>
+  new Chart(document.getElementById("bars"), {
+    type: "bar",
+    data: {
+      labels: {{ bar_labels|tojson }},
+      datasets: [
+        { label: "Доходы", data: {{ bar_income|tojson }}, backgroundColor: "#1f8a4c" },
+        { label: "Расходы", data: {{ bar_expense|tojson }}, backgroundColor: "#c2352b" }
+      ]
+    },
+    options: { maintainAspectRatio: false }
+  });
+</script>
+{% endblock %}

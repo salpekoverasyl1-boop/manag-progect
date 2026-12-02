@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — Мои деньги{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Итоги года</h1>
+  <nav class="month-nav">
+    <a href="{{ url_for('reports.year', year=year - 1) }}">←</a>
+    <strong>{{ year }}</strong>
+    <a href="{{ url_for('reports.year', year=year + 1) }}">→</a>
+  </nav>
+</div>
+<div class="table-wrap">
+<table>
+  <tr><th>Месяц</th><th class="num">Доходы</th><th class="num">Расходы</th><th class="num">Прибыль</th><th></th></tr>
+  {% for m, i, e in series %}
+  <tr>
+    <td>{{ months[m - 1] }}</td>
+    <td class="num income">{{ i|money }}</td>
+    <td class="num expense">{{ e|money }}</td>
+    <td class="num {{ 'expense' if i - e < 0 }}">{{ (i - e)|money }}</td>
+    <td><a href="{{ url_for('reports.index', date_from=bounds[m][0].isoformat(), date_to=bounds[m][1].isoformat()) }}">подробно</a></td>
+  </tr>
+  {% endfor %}
+  <tr class="total">
+    <td>Итого</td>
+    <td class="num income">{{ total_inc|money }}</td>
+    <td class="num expense">{{ total_exp|money }}</td>
+    <td class="num">{{ (total_inc - total_exp)|money }}</td>
+    <td></td>
+  </tr>
+</table>
+</div>
+{% endblock %}

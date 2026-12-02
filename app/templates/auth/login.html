@@ -7,6 +7,7 @@
     {{ form.hidden_tag() }}
     <label>{{ form.username.label }} {{ form.username(autofocus=true) }}</label>
     <label>{{ form.password.label }} {{ form.password() }}</label>
+    <label class="check">{{ form.remember() }} {{ form.remember.label.text }}</label>
     {{ form.submit(class="btn") }}
   </form>
   <p class="muted">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a></p>

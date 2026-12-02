@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Изменить счёт — Мои деньги{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h1>Изменить счёт</h1>
+  <form method="post" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Название <input type="text" name="name" maxlength="64" required value="{{ acc.name }}"></label>
+    <label>Тип <select name="kind">{% for k, v in kinds.items() %}<option value="{{ k }}" {{ 'selected' if acc.kind == k }}>{{ v }}</option>{% endfor %}</select></label>
+    <label class="wide">Начальный остаток <input type="text" name="initial_balance" inputmode="decimal" value="{{ acc.initial_balance }}"></label>
+    <div class="wide actions">
+      <button class="btn" type="submit">Сохранить</button>
+      <a class="btn btn-light" href="{{ url_for('accounts.index') }}">Отмена</a>
+    </div>
+  </form>
+  <form method="post" action="{{ url_for('accounts.delete', acc_id=acc.id) }}" data-confirm="Удалить счёт «{{ acc.name }}»?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-danger" type="submit">Удалить счёт</button>
+  </form>
+</div>
+{% endblock %}
