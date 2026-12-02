@@ -1,28 +1,68 @@
 {% extends "base.html" %}
+{% from "_partials/ui.html" import money, bigmoney, datechip, empty with context %}
 {% block title %}Главная — Мои деньги{% endblock %}
 {% block content %}
-<h1>Главная панель</h1>
+{% set flow = (income or 0) + (expense or 0) %}
+{% set in_share = ((income or 0) / flow * 100) if flow else 50 %}
 
-<div class="stats">
-  <div class="card"><span class="muted">Доходы</span><strong class="income">{{ "%.2f"|format(income) }} ₸</strong></div>
-  <div class="card"><span class="muted">Расходы</span><strong class="expense">{{ "%.2f"|format(expense) }} ₸</strong></div>
-  <div class="card"><span class="muted">Остаток</span><strong>{{ "%.2f"|format(balance) }} ₸</strong></div>
-</div>
+<header class="page-head">
+  <div>
+    <h1>Здравствуйте, {{ current_user.username }}</h1>
+    <p class="muted">Вот что происходит с деньгами вашего бизнеса.</p>
+  </div>
+  <a class="btn" href="{{ url_for('operations.index') }}">+ Новая операция</a>
+</header>
 
-<h2>Последние операции</h2>
-{% if operations %}
-<table>
-  <tr><th>Дата</th><th>Категория</th><th>Комментарий</th><th>Сумма</th></tr>
-  {% for op in operations %}
-  <tr>
-    <td>{{ op.date.strftime('%d.%m.%Y') }}</td>
-    <td>{{ op.category.name if op.category else "—" }}</td>
-    <td>{{ op.comment }}</td>
-    <td class="{{ op.kind }}">{{ "+" if op.kind == "income" else "−" }}{{ "%.2f"|format(op.amount) }}</td>
-  </tr>
-  {% endfor %}
-</table>
-{% else %}
-<p class="muted">Пока нет операций. Добавление операций появится на неделе 2.</p>
-{% endif %}
+<section class="balance" aria-label="Остаток">
+  <div class="balance-main">
+    <span class="balance-label">Остаток</span>
+    <p class="balance-sum {{ 'is-negative' if balance < 0 }}">
+      {{ bigmoney(balance) }}<span class="tenge">₸</span>
+    </p>
+  </div>
+
+  <div class="flow">
+    <div class="flow-bar {{ 'is-empty' if not flow }}" role="img"
+         aria-label="Доходы {{ in_share|round|int }} процентов, расходы {{ (100 - in_share)|round|int }} процентов">
+      <span class="flow-in" style="--w: {{ in_share }}%"></span>
+      <span class="flow-out"></span>
+    </div>
+    <dl class="flow-legend">
+      <div>
+        <dt><i class="dot dot-in"></i>Доходы</dt>
+        <dd class="income">+{{ money(income) }} ₸</dd>
+      </div>
+      <div>
+        <dt><i class="dot dot-out"></i>Расходы</dt>
+        <dd class="expense">−{{ money(expense) }} ₸</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Последние операции</h2>
+    {% if operations %}<a href="{{ url_for('operations.index') }}">Все операции</a>{% endif %}
+  </div>
+
+  {% if operations %}
+  <ul class="ledger">
+    {% for op in operations %}
+    <li class="ledger-row">
+      {{ datechip(op.date) }}
+      <div class="ledger-what">
+        <strong>{{ op.category.name if op.category else "Без категории" }}</strong>
+        {% if op.comment %}<span class="muted">{{ op.comment }}</span>{% endif %}
+      </div>
+      <span class="ledger-sum {{ op.kind }}">{{ "+" if op.kind == "income" else "−" }}{{ money(op.amount) }} ₸</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    {{ empty("Операций пока нет",
+             "Запишите первый доход или расход, и здесь появится история движения денег.",
+             url_for('operations.index'), "Добавить операцию") }}
+  {% endif %}
+</section>
 {% endblock %}

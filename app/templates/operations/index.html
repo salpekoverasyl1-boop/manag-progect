@@ -1,5 +1,10 @@
 {% extends "base.html" %}
+{% from "_partials/ui.html" import empty with context %}
 {% block content %}
-<h1>{{ title }}</h1>
-<p class="muted">Раздел в разработке.</p>
+<header class="page-head">
+  <h1>{{ title }}</h1>
+</header>
+<section class="panel">
+  {{ empty("Раздел скоро появится", "Здесь будут все доходы и расходы бизнеса с фильтрами по датам и категориям.") }}
+</section>
 {% endblock %}
