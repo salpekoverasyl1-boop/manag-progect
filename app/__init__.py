@@ -34,6 +34,12 @@ def create_app(config_class=Config):
     else:
         (BASE_DIR / "instance").mkdir(exist_ok=True)
 
+    if os.environ.get("VERCEL"):
+        # За прокси Vercel: правильные https-адреса в url_for(_external=True).
+        from werkzeug.middleware.proxy_fix import ProxyFix
+
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
+
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
@@ -42,6 +48,7 @@ def create_app(config_class=Config):
     from app.routes.budget import bp as budget_bp
     from app.routes.categories import bp as categories_bp
     from app.routes.main import bp as main_bp
+    from app.routes.mcp import bp as mcp_bp
     from app.routes.operations import bp as operations_bp
 
     app.register_blueprint(main_bp)
@@ -49,6 +56,7 @@ def create_app(config_class=Config):
     app.register_blueprint(operations_bp, url_prefix="/operations")
     app.register_blueprint(categories_bp, url_prefix="/categories")
     app.register_blueprint(budget_bp, url_prefix="/budget")
+    app.register_blueprint(mcp_bp)
 
     from app import models  # noqa: F401  регистрирует модели в SQLAlchemy
 

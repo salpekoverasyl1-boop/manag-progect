@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 from datetime import date, datetime
 
 from flask_login import UserMixin
@@ -51,6 +53,44 @@ class Budget(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
 
     category = db.relationship("Category")
+
+
+class ApiToken(db.Model):
+    """Личный токен доступа для ИИ-клиентов (MCP).
+
+    Сам токен хранится только в виде SHA-256, поэтому показать его
+    второй раз нельзя: при утере его просто отзывают и выпускают новый.
+    """
+
+    PREFIX = "mm_"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(64), nullable=False)
+    token_hash = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    hint = db.Column(db.String(16), nullable=False)  # первые символы, чтобы узнать токен в списке
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    last_used_at = db.Column(db.DateTime)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+
+    user = db.relationship("User", backref=db.backref("api_tokens", lazy=True))
+
+    @staticmethod
+    def hash(raw):
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    @classmethod
+    def issue(cls, user, name):
+        """Создаёт токен и возвращает пару (запись, токен открытым текстом)."""
+        raw = cls.PREFIX + secrets.token_urlsafe(32)
+        token = cls(name=name, token_hash=cls.hash(raw), hint=raw[:10], user_id=user.id)
+        db.session.add(token)
+        return token, raw
+
+    @classmethod
+    def find(cls, raw):
+        if not raw or not raw.startswith(cls.PREFIX):
+            return None
+        return cls.query.filter_by(token_hash=cls.hash(raw)).first()
 
 
 @login_manager.user_loader

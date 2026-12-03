@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/mcp.css') }}">{% endblock %}
+{% set token_or_placeholder = new_token or "ВАШ_ТОКЕН" %}
+{% block content %}
+<header class="page-head">
+  <h1>{{ title }}</h1>
+  <p class="muted mcp-lead">Подключите Claude или другой ИИ-помощник по протоколу MCP. Он сможет смотреть баланс, операции и отчёты и записывать новые доходы и расходы прямо из чата.</p>
+</header>
+
+<div class="mcp-grid">
+  {% if new_token %}
+  <section class="panel mcp-new" aria-live="polite">
+    <div class="panel-head"><h2>Ваш новый токен</h2></div>
+    <p>Скопируйте его сейчас: мы храним только отпечаток токена и показать его ещё раз не сможем. Никому его не передавайте, с ним можно читать и менять ваши записи.</p>
+    <div class="mcp-copy">
+      <code class="mcp-code" id="new-token">{{ new_token }}</code>
+      <button class="btn" type="button" data-copy="new-token">Скопировать</button>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="panel">
+    <div class="panel-head"><h2>Токены доступа</h2></div>
+    {% if tokens %}
+    <div class="table-wrap">
+      <table class="mcp-tokens">
+        <thead><tr><th>Название</th><th class="mcp-opt">Начало</th><th class="mcp-opt">Создан</th><th>Последний вход</th><th></th></tr></thead>
+        <tbody>
+        {% for t in tokens %}
+          <tr>
+            <td>{{ t.name }}</td>
+            <td class="mcp-opt"><code>{{ t.hint }}…</code></td>
+            <td class="mcp-opt">{{ t.created_at.strftime('%d.%m.%Y') if t.created_at }}</td>
+            <td>{{ t.last_used_at.strftime('%d.%m.%Y %H:%M') ~ ' UTC' if t.last_used_at else 'ещё не было' }}</td>
+            <td>
+              <form method="post" action="{{ url_for('mcp.delete_token', token_id=t.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-secondary" type="submit">Отозвать</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">Токенов пока нет. Выпустите первый, чтобы подключить ИИ.</p>
+    {% endif %}
+
+    {% if tokens|length < max_tokens %}
+    <form method="post" action="{{ url_for('mcp.create_token') }}" class="mcp-form" style="margin-top:16px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Название, чтобы не перепутать
+        <input type="text" name="name" maxlength="64" placeholder="Например, Claude на ноутбуке">
+      </label>
+      <button class="btn" type="submit">Выпустить токен</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Как подключить</h2></div>
+    <ol class="mcp-steps">
+      <li>
+        <strong>Claude Code</strong>
+        <p>Выполните в терминале:</p>
+        <code class="mcp-code" id="cmd-code">claude mcp add --transport http moi-dengi {{ endpoint }} --header "Authorization: Bearer {{ token_or_placeholder }}"</code>
+      </li>
+      <li>
+        <strong>Claude на сайте и в приложении (коннекторы)</strong>
+        <p>Настройки → Коннекторы → Добавить свой коннектор. В поле адреса вставьте ссылку с токеном внутри:</p>
+        <code class="mcp-code" id="url-token">{{ endpoint }}/{{ token_or_placeholder }}</code>
+        <p class="muted">Такая ссылка сама служит паролем, храните её так же бережно, как токен.</p>
+      </li>
+      <li>
+        <strong>Другие клиенты MCP</strong>
+        <p>Адрес <code>{{ endpoint }}</code>, транспорт Streamable HTTP, заголовок <code>Authorization: Bearer &lt;токен&gt;</code>.</p>
+      </li>
+    </ol>
+    <details class="mcp-how" style="margin-top:16px">
+      <summary>Проверить из терминала</summary>
+      <code class="mcp-code">curl -s {{ endpoint }} \
+  -H "Authorization: Bearer {{ token_or_placeholder }}" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_balance","arguments":{}}}'</code>
+    </details>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Что сможет ИИ</h2></div>
+    <ul class="mcp-tools">
+      {% for tool in tools %}
+      <li>
+        <code>{{ tool.name }}</code>{% if tool.annotations.destructiveHint %} <span class="badge expense">удаляет</span>{% elif not tool.annotations.readOnlyHint %} <span class="badge income">записывает</span>{% endif %}
+        <p>{{ tool.description }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

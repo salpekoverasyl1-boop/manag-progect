@@ -29,3 +29,19 @@ if (flowIn && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   flowIn.style.setProperty("--w", "0%");
   requestAnimationFrame(() => requestAnimationFrame(() => flowIn.style.setProperty("--w", target)));
 }
+
+// Кнопки «Скопировать» (страница «Подключение ИИ»)
+document.querySelectorAll("[data-copy]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const source = document.getElementById(btn.dataset.copy);
+    if (!source) return;
+    try {
+      await navigator.clipboard.writeText(source.textContent.trim());
+      const label = btn.textContent;
+      btn.textContent = "Скопировано";
+      setTimeout(() => { btn.textContent = label; }, 1500);
+    } catch (e) {
+      window.getSelection().selectAllChildren(source);
+    }
+  });
+});
