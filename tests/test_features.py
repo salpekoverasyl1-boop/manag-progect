@@ -47,7 +47,9 @@ def add_op(c, **kw):
 
 
 def test_register_seeds_categories_and_accounts(client):
-    assert Category.query.count() >= 10
+    from app.utils import DEFAULT_CATEGORIES
+    assert Category.query.count() == len(DEFAULT_CATEGORIES) >= 40
+    assert Category.query.filter_by(kind="income").count() >= 10
     assert {a.name for a in Account.query} == {"Наличные", "Карта"}
 
 
@@ -61,8 +63,8 @@ def test_all_pages_open(client):
 
 
 def test_operation_crud_and_filters(client):
-    rent = cat("Аренда")
-    sales = cat("Продажи")
+    rent = cat("Аренда помещения")
+    sales = cat("Продажи товаров")
     assert add_op(client, amount="150 000,50", category_id=rent.id, account_id=acc("Карта").id,
                   comment="Офис", counterparty="ТОО Ромашка").status_code == 302
     add_op(client, kind="income", amount="500000", category_id=sales.id)
@@ -100,6 +102,16 @@ def test_csv_export_import_roundtrip(client):
     assert Category.query.filter_by(name="Новая категория", kind="income").count() == 1
 
 
+def test_add_default_categories_to_existing_user(client):
+    from app.utils import DEFAULT_CATEGORIES
+    c = cat("Налоги")
+    client.post(f"/categories/{c.id}/delete")
+    client.post("/categories/defaults")
+    assert Category.query.count() == len(DEFAULT_CATEGORIES)
+    client.post("/categories/defaults")
+    assert Category.query.count() == len(DEFAULT_CATEGORIES)
+
+
 def test_categories(client):
     client.post("/categories/new", data=dict(name="Кофе", kind="expense", color="#123456", icon="☕"))
     coffee = cat("Кофе")
@@ -119,7 +131,7 @@ def test_categories(client):
 
 def test_budget(client):
     month = date.today().strftime("%Y-%m")
-    rent = cat("Аренда")
+    rent = cat("Аренда помещения")
     client.post("/budget/save", data=dict(month=month, category_id=rent.id, limit_amount="1000"))
     client.post("/budget/save", data=dict(month=month, limit_amount="5000"))
     add_op(client, amount="900", category_id=rent.id)
@@ -168,8 +180,8 @@ def test_goals(client):
 
 
 def test_reports_numbers(client):
-    add_op(client, kind="income", amount="1000", category_id=cat("Продажи").id)
-    add_op(client, amount="250", category_id=cat("Аренда").id)
+    add_op(client, kind="income", amount="1000", category_id=cat("Продажи товаров").id)
+    add_op(client, amount="250", category_id=cat("Аренда помещения").id)
     page = client.get("/reports/").get_data(as_text=True)
     assert "75.0%" in page  # рентабельность
     assert "Аренда" in page

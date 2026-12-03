@@ -14,16 +14,51 @@ MONTHS_RU = [
 ]
 
 DEFAULT_CATEGORIES = [
-    ("Продажи", "income", "#1f8a4c", "💰"),
-    ("Услуги", "income", "#2e9e6a", "🛠"),
-    ("Прочие доходы", "income", "#5bb98c", "➕"),
-    ("Аренда", "expense", "#c2352b", "🏢"),
-    ("Зарплата сотрудникам", "expense", "#d9622b", "👥"),
+    # ----- доходы -----
+    ("Продажи товаров", "income", "#1f8a4c", "💰"),
+    ("Оказание услуг", "income", "#2e9e6a", "🛠"),
+    ("Предоплата и авансы", "income", "#3fae7a", "📥"),
+    ("Оптовые продажи", "income", "#178048", "🏬"),
+    ("Онлайн-продажи", "income", "#27a35f", "🛒"),
+    ("Сдача имущества в аренду", "income", "#4bbf88", "🔑"),
+    ("Проценты по депозитам", "income", "#5bb98c", "🏦"),
+    ("Возврат от поставщиков", "income", "#69c49a", "↩"),
+    ("Кредиты и займы полученные", "income", "#7acba7", "💳"),
+    ("Вложения владельца", "income", "#8dd3b3", "👤"),
+    ("Субсидии и гранты", "income", "#9fdbbf", "🎁"),
+    ("Прочие доходы", "income", "#b2e3cc", "➕"),
+    # ----- расходы -----
     ("Закупка товара", "expense", "#e0a030", "📦"),
+    ("Сырьё и материалы", "expense", "#d4932a", "🧱"),
+    ("Аренда помещения", "expense", "#c2352b", "🏢"),
+    ("Коммунальные услуги", "expense", "#b8462f", "💡"),
+    ("Зарплата сотрудникам", "expense", "#d9622b", "👥"),
+    ("Премии и бонусы", "expense", "#e07a3f", "🏆"),
     ("Налоги", "expense", "#8a4fbf", "🧾"),
-    ("Реклама", "expense", "#2f5bd3", "📣"),
-    ("Транспорт", "expense", "#3a8fb7", "🚚"),
+    ("Социальные отчисления и взносы", "expense", "#9b62c9", "🛡"),
+    ("Банковские комиссии", "expense", "#7a5ab5", "🏦"),
+    ("Эквайринг и кассы", "expense", "#6c5fb0", "💳"),
+    ("Погашение кредитов и проценты", "expense", "#5d4aa0", "📉"),
+    ("Реклама и маркетинг", "expense", "#2f5bd3", "📣"),
+    ("Сайт и онлайн-сервисы", "expense", "#3a6ee0", "🌐"),
+    ("Программы и подписки", "expense", "#4a7fe6", "💻"),
     ("Связь и интернет", "expense", "#5a6fd8", "📶"),
+    ("Транспорт и доставка", "expense", "#3a8fb7", "🚚"),
+    ("Топливо", "expense", "#2f7fa6", "⛽"),
+    ("Обслуживание авто", "expense", "#2a6f91", "🔧"),
+    ("Командировки", "expense", "#4aa3c7", "✈"),
+    ("Оборудование и техника", "expense", "#4f6b7a", "🖥"),
+    ("Ремонт и обслуживание", "expense", "#5f7b8a", "🛠"),
+    ("Канцелярия и хозтовары", "expense", "#7a8b99", "📎"),
+    ("Бухгалтерия и юристы", "expense", "#6a5a4a", "⚖"),
+    ("Обучение персонала", "expense", "#8a6d4a", "🎓"),
+    ("Страхование", "expense", "#9a7d5a", "☂"),
+    ("Лицензии и госпошлины", "expense", "#7b6b5b", "📜"),
+    ("Упаковка", "expense", "#c9a04a", "🎀"),
+    ("Возвраты покупателям", "expense", "#d0675f", "↪"),
+    ("Представительские расходы", "expense", "#b85a7a", "🤝"),
+    ("Благотворительность", "expense", "#c46a8f", "❤"),
+    ("Вывод денег владельцем", "expense", "#a04a6a", "👤"),
     ("Прочие расходы", "expense", "#6b7a8f", "➖"),
 ]
 
@@ -182,11 +217,24 @@ def apply_recurring(user_id, today=None):
 
 # ---------- стартовые данные ----------
 
-def seed_user(user):
-    from app.models import Account, Category
+def add_default_categories(user_id):
+    """Добавляет стандартные категории, которых у пользователя ещё нет. Возвращает их число."""
+    from app.models import Category
 
+    have = {(c.name.lower(), c.kind) for c in Category.query.filter_by(user_id=user_id)}
+    added = 0
     for name, kind, color, icon in DEFAULT_CATEGORIES:
-        db.session.add(Category(name=name, kind=kind, color=color, icon=icon, user_id=user.id))
+        if (name.lower(), kind) not in have:
+            db.session.add(Category(name=name, kind=kind, color=color, icon=icon, user_id=user_id))
+            added += 1
+    db.session.commit()
+    return added
+
+
+def seed_user(user):
+    from app.models import Account
+
+    add_default_categories(user.id)
     db.session.add(Account(name="Наличные", kind="cash", initial_balance=0, user_id=user.id))
     db.session.add(Account(name="Карта", kind="card", initial_balance=0, user_id=user.id))
     db.session.commit()

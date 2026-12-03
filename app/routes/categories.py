@@ -4,7 +4,7 @@ from sqlalchemy import func
 
 from app import db
 from app.models import Budget, Category, Operation, Recurring
-from app.utils import get_owned, user_categories
+from app.utils import DEFAULT_CATEGORIES, add_default_categories, get_owned, user_categories
 
 bp = Blueprint("categories", __name__)
 
@@ -52,6 +52,7 @@ def index():
         expense_cats=[c for c in cats if c.kind == "expense"],
         stats=stats,
         categories=cats,
+        defaults_count=len(DEFAULT_CATEGORIES),
     )
 
 
@@ -66,6 +67,17 @@ def create():
         db.session.add(cat)
         db.session.commit()
         flash(f"Категория «{cat.name}» создана.", "success")
+    return redirect(url_for("categories.index"))
+
+
+@bp.route("/defaults", methods=["POST"])
+@login_required
+def add_defaults():
+    added = add_default_categories(current_user.id)
+    if added:
+        flash(f"Добавлено стандартных категорий: {added}.", "success")
+    else:
+        flash("Все стандартные категории уже есть.", "success")
     return redirect(url_for("categories.index"))
 
 

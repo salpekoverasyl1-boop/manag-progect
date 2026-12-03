@@ -26,7 +26,13 @@
 </div>
 {% endmacro %}
 {% block content %}
-<h1>Категории</h1>
+<div class="page-head">
+  <h1>Категории</h1>
+  <form method="post" action="{{ url_for('categories.add_defaults') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-light" type="submit" title="Добавит только те, которых у вас ещё нет">Добавить стандартный набор ({{ defaults_count }})</button>
+  </form>
+</div>
 
 <form class="card form-grid" method="post" action="{{ url_for('categories.create') }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
