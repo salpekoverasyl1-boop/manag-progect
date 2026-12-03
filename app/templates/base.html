@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
   <script>
     // Тема применяется до отрисовки, чтобы не было вспышки
     try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -21,6 +22,7 @@
     {%- elif name == 'ops' %}<path d="M5 7h11M5 7l3-3M5 7l3 3M19 17H8m11 0-3-3m3 3-3 3"/>
     {%- elif name == 'cat' %}<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"/>
     {%- elif name == 'budget' %}<path d="M12 3a9 9 0 1 0 9 9h-9z M14 3.2V10h6.8A9 9 0 0 0 14 3.2z"/>
+    {%- elif name == 'ai' %}<path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3M7 6h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM10 10h4v4h-4z"/>
     {%- elif name == 'out' %}<path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 8l-4 4 4 4M6 12h10"/>
     {%- elif name == 'moon' %}<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>
     {%- endif %}
@@ -38,6 +40,7 @@
       <a href="{{ url_for('operations.index') }}" {% if section == 'operations' %}aria-current="page"{% endif %}>{{ icon('ops') }}<span>Операции</span></a>
       <a href="{{ url_for('categories.index') }}" {% if section == 'categories' %}aria-current="page"{% endif %}>{{ icon('cat') }}<span>Категории</span></a>
       <a href="{{ url_for('budget.index') }}" {% if section == 'budget' %}aria-current="page"{% endif %}>{{ icon('budget') }}<span>Бюджет</span></a>
+      <a href="{{ url_for('mcp.settings') }}" {% if section == 'mcp' %}aria-current="page"{% endif %}>{{ icon('ai') }}<span>ИИ-доступ</span></a>
     </nav>
     <div class="rail-foot">
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Сменить тему">{{ icon('moon') }}<span>Тема</span></button>
