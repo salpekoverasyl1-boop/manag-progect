@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% from "_partials/ui.html" import money, bigmoney with context %}
 {% block title %}Главная — Мои деньги{% endblock %}
 {% macro change(value, good_when_up=True) %}
   {% if value is not none %}
@@ -10,19 +9,10 @@
   {% endif %}
 {% endmacro %}
 {% block content %}
-{% set flow = (income or 0) + (expense or 0) %}
-{% set in_share = ((income or 0) / flow * 100) if flow else 50 %}
-{% set balance_chars = money(total_balance).split(",")[0]|length %}
-<header class="page-head enter" style="--i: 1">
-  <div class="page-head-text">
-    <h1>Здравствуйте, <span class="greet-name" title="{{ current_user.username }}">{{ current_user.username }}</span></h1>
-    <p class="muted">{{ month_name }}: вот что происходит с деньгами вашего бизнеса.</p>
-  </div>
-  <div class="actions">
-    <a class="btn btn-light" href="{{ url_for('reports.calendar') }}">Календарь</a>
-    <a class="btn" href="{{ url_for('operations.create') }}">+ Новая операция</a>
-  </div>
-</header>
+<div class="page-head">
+  <h1>{{ month_name }}</h1>
+  <a class="btn btn-light" href="{{ url_for('reports.calendar') }}">Календарь</a>
+</div>
 
 {% if recurring_created %}<div class="notice notice-ok">Добавлено регулярных платежей: {{ recurring_created }}.</div>{% endif %}
 {% for r in alerts %}
@@ -33,30 +23,11 @@
 </div>
 {% endfor %}
 
-<section class="balance enter" style="--i: 0" aria-label="Деньги на счетах">
-  <div class="balance-main">
-    <span class="balance-label">Деньги на счетах</span>
-    <p class="balance-sum {{ 'is-negative' if total_balance < 0 }}" style="--chars: {{ balance_chars }}">
-      {{ bigmoney(total_balance) }}<span class="tenge">{{ current_user.cur }}</span>
-    </p>
-  </div>
-  <div class="flow">
-    <div class="flow-bar {{ 'is-empty' if not flow }}" role="img"
-         aria-label="Доходы {{ in_share|round|int }} процентов, расходы {{ (100 - in_share)|round|int }} процентов">
-      <span class="flow-in" style="--w: {{ in_share }}%"></span>
-      <span class="flow-out"></span>
-    </div>
-    <dl class="flow-legend">
-      <div><dt><i class="dot dot-in"></i>Доходы</dt><dd class="income">+{{ money(income) }} {{ current_user.cur }}</dd></div>
-      <div><dt><i class="dot dot-out"></i>Расходы</dt><dd class="expense">−{{ money(expense) }} {{ current_user.cur }}</dd></div>
-    </dl>
-  </div>
-</section>
-
 <div class="stats">
   <div class="card"><span class="muted">Доходы за месяц</span><strong class="income">{{ income|money }}</strong>{{ change(income_change, True) }}</div>
   <div class="card"><span class="muted">Расходы за месяц</span><strong class="expense">{{ expense|money }}</strong>{{ change(expense_change, False) }}</div>
   <div class="card"><span class="muted">Прибыль за месяц</span><strong class="{{ 'expense' if profit < 0 else 'income' }}">{{ profit|money }}</strong></div>
+  <div class="card"><span class="muted">Деньги на счетах</span><strong>{{ total_balance|money }}</strong></div>
 </div>
 
 <div class="stats">

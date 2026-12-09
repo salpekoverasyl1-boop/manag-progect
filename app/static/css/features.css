@@ -1,26 +1,28 @@
-/* Стили новых разделов поверх style.css; цвета берутся из переменных темы. */
-h2 { margin-top: 24px; }
+/* Минимальные стили для новых разделов. Основной вид задаёт style.css. */
+h1, h2 { margin: 0 0 12px; }
+h2 { margin-top: 24px; font-size: 20px; }
 .card h2 { margin-top: 0; }
-.page > .card, .page > form.card, .two-col, .table-wrap, .goals { margin-bottom: 16px; }
+.container > .card, .container > form.card, .two-col, .stats, .table-wrap, .goals { margin-bottom: 16px; }
+.stats { margin-bottom: 16px; }
 .page-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 8px 0 12px; }
 .page-head h1, .page-head h2 { margin: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.btn { display: inline-block; text-decoration: none; }
-.btn-light { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-.btn-green { background: var(--in); color: #fff; }
-.btn-danger { background: var(--out); color: #fff; }
+.btn { display: inline-block; text-decoration: none; font: inherit; font-weight: 700; padding: 9px 14px; }
+.btn-light { background: #e6ebf3; color: #1c2430; }
+.btn-green { background: #1f8a4c; }
+.btn-danger { background: #c2352b; }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
-button.link { background: none; border: 0; padding: 0; color: var(--in); cursor: pointer; font: inherit; }
-button.link.danger { color: var(--out); }
+button.link { background: none; border: 0; padding: 0; color: #2f5bd3; cursor: pointer; font: inherit; }
+button.link.danger { color: #c2352b; }
 .small { font-size: 13px; }
 .small-strong { font-size: 18px !important; }
-.highlight { outline: 2px solid var(--gold); }
+.highlight { outline: 2px solid #2f5bd3; }
 a.card.plain { color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 6px; }
 
 input[type=date], input[type=number], input[type=file], select, .form-grid input[type=text], .filters input[type=text] {
-  padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); font: inherit; background: var(--surface); color: var(--ink); min-width: 0;
+  padding: 8px 10px; border: 1px solid #c9d1da; border-radius: 8px; font: inherit; background: #fff; min-width: 0;
 }
-input[type=color] { height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+input[type=color] { height: 38px; padding: 2px; border: 1px solid #c9d1da; border-radius: 8px; background: #fff; }
 label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
 
 .form-card { max-width: 640px; margin: 0 auto; }
@@ -34,10 +36,10 @@ label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 4
 .filters .grow { flex: 1 1 200px; }
 .filter-buttons { display: flex; gap: 8px; }
 .presets { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
-.presets a { padding: 5px 12px; border-radius: 999px; background: var(--surface-2); color: var(--ink); text-decoration: none; font-size: 14px; }
-.presets a.active { background: var(--pine); color: var(--pine-ink); }
+.presets a { padding: 5px 12px; border-radius: 999px; background: #e6ebf3; color: #1c2430; text-decoration: none; font-size: 14px; }
+.presets a.active { background: #2f5bd3; color: #fff; }
 
-.table-wrap { overflow-x: auto; border-radius: var(--radius); }
+.table-wrap { overflow-x: auto; border-radius: 10px; }
 td.num, th.num { text-align: right; white-space: nowrap; }
 .row-actions { text-align: right; white-space: nowrap; }
 .row-actions a { text-decoration: none; }
@@ -46,7 +48,7 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 tr.paused td { opacity: .55; }
 tr.total td { font-weight: 700; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
-.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e6ebf3; }
 .page-foot { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin: 12px 0; }
 .pager { display: flex; gap: 16px; align-items: center; }
 
@@ -54,18 +56,18 @@ tr.total td { font-weight: 700; }
 .month-nav { display: flex; gap: 14px; align-items: center; }
 .month-nav a { text-decoration: none; font-size: 20px; }
 
-.progress { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
-.progress > div { height: 100%; background: var(--in); border-radius: 999px; }
-.progress-goal > div { background: var(--gold); }
+.progress { height: 10px; background: #e6eaef; border-radius: 999px; overflow: hidden; }
+.progress > div { height: 100%; background: #1f8a4c; border-radius: 999px; }
+.progress-goal > div { background: #2f5bd3; }
 .budget-row { margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
 .budget-head, .budget-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
 .budget-foot form { margin: 0; }
-.status-warn .progress > div { background: var(--gold); }
-.status-over .progress > div { background: var(--out); }
-.status-over { outline: 2px solid var(--out-soft); }
+.status-warn .progress > div { background: #e0a030; }
+.status-over .progress > div { background: #c2352b; }
+.status-over { outline: 2px solid #f3b9b4; }
 .change { font-size: 13px; }
-.change.good { color: var(--in); }
-.change.bad { color: var(--out); }
+.change.good { color: #1f8a4c; }
+.change.bad { color: #c2352b; }
 
 .goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .goal { display: flex; flex-direction: column; gap: 8px; }
@@ -78,39 +80,35 @@ tr.total td { font-weight: 700; }
 .chart-wide { height: 300px; }
 
 .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.cal-head { text-align: center; font-weight: 700; color: var(--muted); font-size: 13px; }
-.cal-day { min-height: 74px; background: var(--surface); border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; text-decoration: none; color: inherit; box-shadow: 0 1px 3px rgba(0,0,0,.06); overflow: hidden; }
+.cal-head { text-align: center; font-weight: 700; color: #5b6873; font-size: 13px; }
+.cal-day { min-height: 74px; background: #fff; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; text-decoration: none; color: inherit; box-shadow: 0 1px 3px rgba(0,0,0,.06); overflow: hidden; }
 .cal-day.empty { background: transparent; box-shadow: none; }
-.cal-day.today { outline: 2px solid var(--gold); }
+.cal-day.today { outline: 2px solid #2f5bd3; }
 .cal-num { font-weight: 700; font-size: 14px; }
-.danger-zone { border: 1px solid var(--out-soft); }
+.danger-zone { border: 1px solid #f3b9b4; }
 
 @media (max-width: 600px) {
+  .container { padding: 16px; }
   .cal-day { min-height: 56px; font-size: 10px; padding: 4px; }
   .top-row { grid-template-columns: 1fr auto; }
   .top-row .progress { grid-column: 1 / -1; grid-row: 2; }
 }
 @media print {
-  .rail, .filters, .actions, .flash { display: none !important; }
-  .has-shell { display: block; }
+  .topbar, .filters, .actions, .flash { display: none !important; }
   body { background: #fff; }
 }
 
-.balance { margin-bottom: 24px; }
-.nav { overflow-y: auto; }
-.stats strong { font-size: clamp(16px, 1.6vw, 20px); overflow-wrap: anywhere; }
-.chart-box canvas { max-width: 100%; }
+/* Мобильная нижняя панель: разделов стало девять, поэтому её можно листать вбок */
+@media (max-width: 720px) {
+  .nav { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: 0 0 68px; scroll-snap-align: start; white-space: nowrap; }
+  .nav a[aria-current="page"]::before { top: 0; }
+  .rail-foot { flex: 0 0 auto; }
+  .rail-foot .theme-toggle, .rail-foot .me { flex: 0 0 56px; }
+}
+
+/* Предупреждения на главной остаются на месте, в отличие от всплывающих уведомлений */
 .notice { padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; font-weight: 600; background: var(--surface); box-shadow: var(--shadow); }
 .notice-ok { border-left: 4px solid var(--in); }
 .notice-warn { border-left: 4px solid var(--out); background: var(--out-soft); }
-/* На телефоне в нижней панели 10 разделов: листаем её вбок */
-@media (max-width: 720px) {
-  .nav { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
-  .nav::-webkit-scrollbar { display: none; }
-  .nav a { flex: 0 0 64px; }
-  .nav a[aria-current="page"]::before { top: 0; }
-  .rail-foot { flex: 0 0 auto; }
-  .theme-toggle, .me-out { flex: 0 0 52px; }
-  .rail-foot .me { flex: 0 0 auto; }
-  .page-head .actions { width: 100%; }
-}

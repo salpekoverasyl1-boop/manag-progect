@@ -24,35 +24,6 @@ document.querySelectorAll(".flash").forEach((el) => {
   if (!document.hidden) resume();
 });
 
-// Переключатель светлой / тёмной темы (запоминается в браузере)
-const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-const themeColor = { light: "#e9eeea", dark: "#0d1916" };
-
-function currentTheme() {
-  return root.dataset.theme || (systemDark.matches ? "dark" : "light");
-}
-
-function syncThemeColor() {
-  // Цвет строки состояния на телефоне следует за выбранной темой, а не только за системной
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
-    m.setAttribute("content", themeColor[currentTheme()]);
-  });
-}
-
-document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const next = currentTheme() === "dark" ? "light" : "dark";
-    // Тема меняется мгновенно и целиком: переходы на кадр выключаем
-    root.classList.add("theme-switching");
-    root.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch (e) { /* приватный режим */ }
-    syncThemeColor();
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
-  });
-});
-
-if (root.dataset.theme) syncThemeColor();
-
 // Подтверждение перед удалением: <form data-confirm="Текст?">
 document.querySelectorAll("form[data-confirm]").forEach((form) => {
   form.addEventListener("submit", (e) => {
@@ -94,9 +65,37 @@ document.querySelectorAll("select[data-kind-filter]").forEach((select) => {
   apply();
 });
 
-// На телефоне нижняя панель листается вбок: показываем открытый раздел
-const nav = document.querySelector(".nav");
-const activeLink = nav && nav.querySelector('a[aria-current="page"]');
-if (activeLink && nav.scrollWidth > nav.clientWidth) {
-  nav.scrollLeft = activeLink.offsetLeft - (nav.clientWidth - activeLink.offsetWidth) / 2;
+// Переключатель светлой / тёмной темы (запоминается в браузере)
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+const themeColor = { light: "#e9eeea", dark: "#0d1916" };
+
+function currentTheme() {
+  return root.dataset.theme || (systemDark.matches ? "dark" : "light");
+}
+
+function syncThemeColor() {
+  // Цвет строки состояния на телефоне следует за выбранной темой, а не только за системной
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+    m.setAttribute("content", themeColor[currentTheme()]);
+  });
+}
+
+document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    // Тема меняется мгновенно и целиком: переходы на кадр выключаем
+    root.classList.add("theme-switching");
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) { /* приватный режим */ }
+    syncThemeColor();
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("theme-switching")));
+  });
+});
+
+if (root.dataset.theme) syncThemeColor();
+
+// На телефоне нижняя панель листается: показываем текущий раздел
+const activeNav = document.querySelector('.nav a[aria-current="page"]');
+if (activeNav && window.matchMedia("(max-width: 720px)").matches) {
+  activeNav.scrollIntoView({ block: "nearest", inline: "center" });
 }
