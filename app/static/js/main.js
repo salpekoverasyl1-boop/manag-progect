@@ -67,7 +67,7 @@ document.querySelectorAll("select[data-kind-filter]").forEach((select) => {
 
 // Переключатель светлой / тёмной темы (запоминается в браузере)
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-const themeColor = { light: "#e9eeea", dark: "#0d1916" };
+const themeColor = { light: "#f4f4f4", dark: "#0a0a0a" };
 
 function currentTheme() {
   return root.dataset.theme || (systemDark.matches ? "dark" : "light");

@@ -58,7 +58,7 @@
   {% for c, v in top5 %}
   <div class="top-row">
     <span>{{ loop.index }}. {{ c.label if c else 'Без категории' }}</span>
-    <div class="progress"><div style="width: {{ (v * 100 / top5[0][1])|int }}%; background: {{ c.color if c else '#b0b8c4' }}"></div></div>
+    <div class="progress"><div style="width: {{ (v * 100 / top5[0][1])|int }}%"></div></div>
     <span class="num">{{ v|money }}</span>
   </div>
   {% endfor %}
@@ -72,14 +72,15 @@
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 <script>
   new Chart(document.getElementById("bars"), {
     type: "bar",
     data: {
       labels: {{ bar_labels|tojson }},
       datasets: [
-        { label: "Доходы", data: {{ bar_income|tojson }}, backgroundColor: "#1f8a4c" },
-        { label: "Расходы", data: {{ bar_expense|tojson }}, backgroundColor: "#c2352b" }
+        { label: "Доходы", data: {{ bar_income|tojson }}, backgroundColor: mono.ink(), borderRadius: 0 },
+        { label: "Расходы", data: {{ bar_expense|tojson }}, backgroundColor: mono.muted(), borderRadius: 0 }
       ]
     },
     options: { maintainAspectRatio: false }
