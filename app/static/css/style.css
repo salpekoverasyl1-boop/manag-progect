@@ -25,8 +25,15 @@
   --radius: 14px;
   --radius-sm: 9px;
   --shadow: 0 1px 0 rgba(18, 58, 51, .06), 0 8px 24px -12px rgba(18, 58, 51, .25);
-  --font-display: "Unbounded", "Manrope", system-ui, sans-serif;
-  --font-body: "Manrope", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Unbounded", "Unbounded Fallback", system-ui, sans-serif;
+  --font-body: "Manrope", "Manrope Fallback", system-ui, "Segoe UI", Roboto, sans-serif;
+
+  /* Движение: одна «семья» кривых на всё приложение (emil-design-eng).
+     ease-out — для появления и отклика, ease-in-out — для движения по экрану. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --press: 0.97;   /* насколько «проседает» кнопка при нажатии */
+  --rise: 8px;     /* на сколько поднимается блок при появлении */
   color-scheme: light;
 }
 
@@ -72,11 +79,35 @@
   }
 }
 
+/* ---------- Шрифты-заглушки ----------
+   Пока Unbounded и Manrope грузятся, текст рисуется системным шрифтом
+   с подогнанными метриками. Когда настоящий шрифт приходит, строки
+   почти не меняют ширину, и страница не прыгает (fix-layout-shift). */
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue"), local("Roboto");
+  size-adjust: 107.5%;
+  ascent-override: 99.2%;
+  descent-override: 27.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Unbounded Fallback";
+  src: local("Arial Bold"), local("Arial"), local("Liberation Sans"), local("Helvetica Neue");
+  size-adjust: 134%;
+  ascent-override: 74.3%;
+  descent-override: 18.3%;
+  line-gap-override: 0%;
+}
+
 /* ---------- База ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
+html { -webkit-text-size-adjust: 100%; }
+
 body {
   margin: 0;
+  -webkit-tap-highlight-color: transparent;
   font: 500 16px/1.55 var(--font-body);
   background: var(--bg);
   color: var(--ink);
@@ -89,14 +120,19 @@ h1, h2, h3 {
   line-height: 1.15;
   letter-spacing: -.01em;
   margin: 0 0 .4em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
+h1 { letter-spacing: -.025em; line-height: 1.1; }
 h1 { font-size: clamp(24px, 3.2vw, 32px); }
 h2 { font-size: 19px; }
 h3 { font-size: 16px; }
 p { margin: 0 0 1em; }
 
 a { color: var(--in); font-weight: 600; text-underline-offset: 3px; }
-a:hover { text-decoration-thickness: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  a:hover { text-decoration-thickness: 2px; }
+}
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 
@@ -117,10 +153,10 @@ a:hover { text-decoration-thickness: 2px; }
 }
 
 /* ---------- Каркас: боковая панель + страница ---------- */
-.has-shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+.has-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
 
 .rail {
-  position: sticky; top: 0; height: 100vh;
+  position: sticky; top: 0; height: 100vh; height: 100dvh;
   display: flex; flex-direction: column; gap: 28px;
   padding: 24px 16px;
   background: var(--pine);
@@ -142,14 +178,25 @@ a:hover { text-decoration-thickness: 2px; }
   display: flex; align-items: center; gap: 12px;
   padding: 11px 12px; border-radius: 12px;
   color: var(--pine-muted); text-decoration: none; font-weight: 600;
-  transition: background .15s, color .15s;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none;
+  transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
 }
-.nav a:hover, .theme-toggle:hover { background: rgba(255, 255, 255, .07); color: var(--pine-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover, .theme-toggle:hover { background: rgba(255, 255, 255, .07); color: var(--pine-ink); }
+  .me-out:hover { color: var(--gold); }
+}
+.nav a:active, .theme-toggle:active, .me-out:active { transform: scale(var(--press)); background: rgba(255, 255, 255, .1); }
 .nav a[aria-current="page"] { background: rgba(255, 255, 255, .1); color: var(--pine-ink); box-shadow: inset 3px 0 0 var(--gold); }
 .nav a[aria-current="page"] .icon { color: var(--gold); }
 
 .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 .theme-toggle { background: none; border: 0; font: inherit; cursor: pointer; width: 100%; text-align: left; }
+.theme-toggle .icon { transition: transform 300ms var(--ease-out); }
+:root[data-theme="dark"] .theme-toggle .icon { transform: rotate(-25deg); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .icon { transform: rotate(-25deg); }
+}
 
 .me {
   display: flex; align-items: center; gap: 10px;
@@ -162,10 +209,9 @@ a:hover { text-decoration-thickness: 2px; }
   font: 700 14px/1 var(--font-display);
 }
 .me-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
-.me-out { color: var(--pine-muted); display: grid; place-items: center; padding: 4px; }
-.me-out:hover { color: var(--gold); }
+.me-out { color: var(--pine-muted); display: grid; place-items: center; padding: 4px; border-radius: 10px; transition: color 150ms ease, transform 160ms var(--ease-out); }
 
-.page { width: 100%; max-width: 1040px; padding: 40px 48px 64px; }
+.page { width: 100%; min-width: 0; max-width: 1040px; padding: 40px 48px 64px; }
 .no-shell .page { max-width: none; padding: 0; }
 
 .page-head {
@@ -173,6 +219,14 @@ a:hover { text-decoration-thickness: 2px; }
   gap: 16px; margin-bottom: 28px;
 }
 .page-head p { margin: 0; }
+.page-head-text { min-width: 0; flex: 1 1 320px; }
+.page-head .btn { flex-shrink: 0; }
+/* Длинное имя (до 64 символов) не превращает приветствие в простыню:
+   не больше двух строк, полное имя — во всплывающей подсказке. */
+.greet-name {
+  display: -webkit-inline-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; vertical-align: top;
+}
 
 /* ---------- Кнопки ---------- */
 .btn, input[type=submit], button.btn {
@@ -182,10 +236,15 @@ a:hover { text-decoration-thickness: 2px; }
   font: 700 15px/1.2 var(--font-body);
   text-decoration: none; cursor: pointer;
   box-shadow: 0 2px 0 rgba(0, 0, 0, .15);
-  transition: transform .12s, filter .12s;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none;
+  transition: transform 160ms var(--ease-out), filter 150ms ease, box-shadow 160ms var(--ease-out);
 }
-.btn:hover, input[type=submit]:hover { filter: brightness(1.05); }
-.btn:active, input[type=submit]:active { transform: translateY(1px); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover, input[type=submit]:hover { filter: brightness(1.05); }
+}
+/* Отклик в момент нажатия, а не после отпускания (apple-design, «Response») */
+.btn:active, input[type=submit]:active { transform: scale(var(--press)); box-shadow: 0 0 0 rgba(0, 0, 0, .15); }
 .btn-secondary { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .btn-danger { background: var(--out); color: #fff; }
 .btn-block { width: 100%; }
@@ -202,10 +261,12 @@ input[type=date], input[type=search], select, textarea {
   border: 1.5px solid var(--line); border-radius: 12px;
   background: var(--surface); color: var(--ink);
   font: 500 16px/1.3 var(--font-body);
-  transition: border-color .15s, box-shadow .15s;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 textarea { min-height: 96px; resize: vertical; }
-input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+@media (hover: hover) and (pointer: fine) {
+  input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+}
 input:focus, select:focus, textarea:focus {
   outline: none; border-color: var(--in);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--in) 22%, transparent);
@@ -213,12 +274,26 @@ input:focus, select:focus, textarea:focus {
 .has-error input { border-color: var(--out); }
 
 /* ---------- Уведомления ---------- */
-.flashes { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
-.no-shell .flashes { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10; width: min(420px, calc(100% - 32px)); }
+/* Уведомления плавают поверх страницы. Раньше они стояли в потоке
+   и, исчезая, дёргали весь контент вверх (fix-layout-shift). */
+.flashes {
+  position: fixed; z-index: 30;
+  top: calc(16px + env(safe-area-inset-top)); right: 16px;
+  width: min(380px, calc(100% - 32px));
+  display: flex; flex-direction: column; gap: 10px;
+  pointer-events: none;
+}
+.no-shell .flashes { right: auto; left: 50%; translate: -50% 0; }
 .flash {
   padding: 12px 16px 12px 44px; border-radius: 12px; position: relative;
-  background: var(--surface); box-shadow: var(--shadow); font-weight: 600;
-  transition: opacity .3s, transform .3s;
+  background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px var(--line); font-weight: 600;
+  pointer-events: auto;
+  /* Вход и выход по одному пути: сверху вниз и обратно вверх.
+     Выход быстрее входа — пользователь уже всё прочитал. */
+  transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out);
+}
+@starting-style {
+  .flash { opacity: 0; translate: 0 calc(var(--rise) * -1.5); }
 }
 .flash::before {
   content: "i"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
@@ -227,11 +302,12 @@ input:focus, select:focus, textarea:focus {
 }
 .flash-success::before { content: "✓"; background: var(--in); color: #fff; }
 .flash-error::before, .flash-danger::before { content: "!"; background: var(--out); color: #fff; }
-.flash.is-leaving { opacity: 0; transform: translateY(-6px); }
+.flash { transition-duration: 320ms; }
+.flash.is-leaving { opacity: 0; translate: 0 calc(var(--rise) * -1); transition-duration: 200ms; }
 
 /* ---------- Главная: блок остатка ---------- */
 .balance {
-  display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: end;
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: end;
   padding: 32px 36px; margin-bottom: 28px;
   border-radius: var(--radius-lg);
   background:
@@ -241,12 +317,15 @@ input:focus, select:focus, textarea:focus {
   box-shadow: var(--shadow);
   overflow: hidden;
 }
+.balance-main, .flow { min-width: 0; container-type: inline-size; }
 .balance-label { color: var(--pine-muted); font-weight: 700; }
+/* Размер суммы зависит и от ширины карточки, и от числа знаков (--chars из шаблона):
+   138 350 ₸ остаётся крупным, а 9 999 999 999 ₸ уменьшается и всё равно влезает.
+   Цифры не обрезаем и не переносим никогда (break-ui). */
 .balance-sum {
   margin: 6px 0 0;
-  font: 800 clamp(36px, 6vw, 64px)/1 var(--font-display);
+  font: 800 clamp(22px, calc(100cqi / (var(--chars, 7) * 0.74 + 1.6)), 64px)/1 var(--font-display);
   letter-spacing: -.03em;
-  word-break: break-word;
 }
 .balance-sum .tenge { color: var(--gold); font-size: .55em; margin-left: .18em; vertical-align: .55em; }
 .balance-sum.is-negative { color: #ffb4a9; }
@@ -255,11 +334,16 @@ input:focus, select:focus, textarea:focus {
   display: flex; height: 14px; border-radius: 99px; overflow: hidden;
   background: rgba(255, 255, 255, .08); gap: 3px;
 }
-.flow-in { width: var(--w); background: #59d39b; border-radius: 99px; transition: width .8s cubic-bezier(.2, .8, .2, 1); }
-.flow-out { flex: 1; background: #f08a7d; border-radius: 99px; }
-.flow-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 0; }
+.flow-in { width: var(--w); background: #59d39b; border-radius: 99px; transform-origin: left center; }
+.flow-out { flex: 1; background: #f08a7d; border-radius: 99px; transform-origin: right center; }
+/* Узкий отрезок всё равно виден: 0,1 % расходов — это не «ноль» */
+.flow-in, .flow-out { min-width: 6px; }
+/* Легенда переносится сама, когда суммы не помещаются рядом (break-ui) */
+.flow-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 16px 0 0; }
+.flow-legend > div { flex: 1 0 auto; }
 .flow-legend dt { display: flex; align-items: center; gap: 8px; color: var(--pine-muted); font-weight: 600; font-size: 14px; }
-.flow-legend dd { margin: 4px 0 0; white-space: nowrap; font: 700 18px/1.2 var(--font-display); }
+.flow-legend dd { margin: 4px 0 0; white-space: nowrap; font: 700 clamp(13px, 5.2cqi, 18px)/1.2 var(--font-display); }
+
 .balance .income { color: #7ee2b3; }
 .balance .expense { color: #ffab9f; }
 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
@@ -284,14 +368,25 @@ input:focus, select:focus, textarea:focus {
 
 /* ---------- Лента операций ---------- */
 .ledger { list-style: none; margin: 0; padding: 0; }
+.ledger { container-type: inline-size; }
 .ledger-row {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px;
   padding: 12px 0;
   border-top: 1px dashed var(--line);
 }
 .ledger-row:first-child { border-top: 0; }
 .ledger-what { display: flex; flex-direction: column; min-width: 0; }
+.ledger-what strong {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere; line-height: 1.3;
+}
 .ledger-what span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.datechip { flex-shrink: 0; }
+/* Огромная сумма в узкой ленте уходит под описание, а не сжимает его до одного слова в строке */
+@container (max-width: 520px) {
+  .ledger-row.is-long { grid-template-columns: auto minmax(0, 1fr); row-gap: 4px; }
+  .ledger-row.is-long .ledger-sum { grid-column: 2; }
+}
 .ledger-sum { font: 700 16px/1 var(--font-display); white-space: nowrap; }
 
 .datechip {
@@ -307,7 +402,9 @@ input:focus, select:focus, textarea:focus {
 table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
 th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); }
 th { font-size: 13px; font-weight: 700; color: var(--muted); background: var(--surface-2); }
-tbody tr:hover td, tr:hover > td { background: var(--surface-2); }
+@media (hover: hover) and (pointer: fine) {
+  tbody tr:hover td, tr:hover > td { background: var(--surface-2); }
+}
 tr:last-child td { border-bottom: 0; }
 td.income, td.expense { font-weight: 700; white-space: nowrap; }
 
@@ -329,7 +426,7 @@ td.income, td.expense { font-weight: 700; white-space: nowrap; }
 .empty-art span:nth-child(3) { height: 64px; }
 
 /* ---------- Вход и регистрация ---------- */
-.auth { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.auth { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; min-height: 100dvh; }
 .auth-brand {
   display: flex; flex-direction: column; justify-content: center; gap: 28px;
   padding: 56px clamp(32px, 6vw, 88px);
@@ -381,10 +478,15 @@ td.income, td.expense { font-weight: 700; white-space: nowrap; }
 }
 
 @media (max-width: 720px) {
-  .has-shell { display: block; padding-bottom: 76px; }
+  .has-shell { display: block; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .rail {
     position: fixed; z-index: 20; top: auto; bottom: 0; left: 0; right: 0;
-    height: auto; flex-direction: row; gap: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    height: auto; flex-direction: row; gap: 0;
+    padding: 6px calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+    /* Полупрозрачный «материал»: контент виден под панелью (apple-design, Materials) */
+    background: color-mix(in srgb, var(--pine) 86%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+            backdrop-filter: blur(18px) saturate(1.4);
     box-shadow: 0 -8px 24px -12px rgba(0, 0, 0, .4);
   }
   .brand, .me .avatar, .me-name { display: none; }
@@ -393,10 +495,17 @@ td.income, td.expense { font-weight: 700; white-space: nowrap; }
     flex: 1; flex-direction: column; gap: 2px; padding: 8px 2px;
     font-size: 11px; text-align: center; justify-content: center; align-items: center;
   }
-  .nav a[aria-current="page"] { box-shadow: inset 0 3px 0 var(--gold); }
+  .nav a[aria-current="page"] { background: none; box-shadow: none; color: var(--pine-ink); }
+  .nav a[aria-current="page"]::before {
+    content: ""; position: absolute; top: -6px; left: 50%; translate: -50% 0;
+    width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold);
+  }
+  .nav a { position: relative; }
   .rail-foot { flex: 2; flex-direction: row; margin: 0; gap: 0; }
   .me { flex: 1; background: none; padding: 0; }
-  .page { padding: 20px 16px 32px; }
+  .page { padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 32px calc(16px + env(safe-area-inset-left)); }
+  .page-head { margin-bottom: 20px; }
+  .flashes { right: 50%; translate: 50% 0; }
   .page-head .btn { width: 100%; }
   .panel, .card { padding: 18px 16px; }
   .ledger-row { gap: 12px; }
@@ -404,14 +513,66 @@ td.income, td.expense { font-weight: 700; white-space: nowrap; }
   .datechip { width: 44px; height: 44px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
+@media (prefers-reduced-transparency: reduce) {
+  .rail { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--pine) !important; }
 }
 
-.balance-sum { white-space: nowrap; }
+.balance-sum { white-space: nowrap; overflow-wrap: normal; }
 .balance-sum .cents { font-size: .42em; color: var(--pine-muted); letter-spacing: 0; }
-@media (max-width: 420px) {
-  .balance-sum { font-size: 34px; }
-  .flow-legend dd { font-size: 15px; }
-}
+
 .flow-bar.is-empty .flow-in, .flow-bar.is-empty .flow-out { background: rgba(255, 255, 255, .12); }
+
+/* ==========================================================
+   Движение
+   Хореография главной (choreograph): остаток — ведущий элемент,
+   появляется первым и поднимается дальше всех; лента идёт следом,
+   строки — короткой волной с сужающимися паузами. Всё укладывается
+   в ~300 мс и проигрывается один раз за сеанс (.is-revisit).
+   ========================================================== */
+@keyframes enter {
+  from { opacity: 0; translate: 0 var(--rise); }
+}
+@keyframes grow {
+  from { transform: scaleX(0); }
+}
+
+.enter {
+  animation: enter 280ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+/* Порядок — по важности, а не по разметке: остаток стартует первым */
+.page-head.enter { --rise: 4px; animation-delay: 40ms; }   /* поддержка — движется меньше */
+.balance.enter { --rise: 10px; animation-delay: 0ms; }     /* ведущий — дальше всех */
+.panel.enter { animation-delay: 70ms; }
+
+.balance .flow-in, .balance .flow-out { animation: grow 420ms var(--ease-out) 120ms both; }
+
+.ledger-row { animation: enter 220ms var(--ease-out) both; --rise: 4px; }
+.ledger-row:nth-child(1) { animation-delay: 90ms; }
+.ledger-row:nth-child(2) { animation-delay: 120ms; }
+.ledger-row:nth-child(3) { animation-delay: 140ms; }
+.ledger-row:nth-child(4) { animation-delay: 155ms; }
+.ledger-row:nth-child(n+5) { animation-delay: 165ms; }  /* дальние строки приходят вместе с последней */
+
+/* Чек на экране входа «выезжает» чуть дальше, это редкий и первый экран */
+.auth-receipt.enter { --rise: 18px; animation-duration: 420ms; animation-delay: 120ms; }
+
+/* Повторный заход на ту же страницу за сеанс — без анимации */
+.is-revisit .enter,
+.is-revisit .ledger-row,
+.is-revisit .flow-in,
+.is-revisit .flow-out { animation: none; }
+
+/* Пока меняется тема, переходы выключены: иначе поля и кнопки
+   перекрашиваются вразнобой, каждый со своей скоростью */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+.theme-switching .theme-toggle .icon { transition: transform 300ms var(--ease-out) !important; }
+
+/* Уменьшенное движение — не «ноль», а только прозрачность:
+   смещения, масштаб и рост полос убираем, мягкие появления оставляем */
+@media (prefers-reduced-motion: reduce) {
+  :root { --rise: 0px; --press: 1; }
+  .enter, .ledger-row, .balance.enter, .page-head.enter, .auth-receipt.enter { --rise: 0px; }
+  .balance .flow-in, .balance .flow-out { animation: none; }
+  .theme-toggle .icon { transition: none; }
+}
