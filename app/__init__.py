@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
@@ -17,7 +19,20 @@ def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    (BASE_DIR / "instance").mkdir(exist_ok=True)
+    database_url = os.environ.get("DATABASE_URL")
+    if database_url:
+        # Внешняя база (например, Postgres на Vercel). Указываем SQLAlchemy
+        # драйвер psycopg 3, иначе он будет искать psycopg2.
+        for prefix in ("postgres://", "postgresql://"):
+            if database_url.startswith(prefix):
+                database_url = "postgresql+psycopg://" + database_url[len(prefix):]
+        app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+    elif os.environ.get("VERCEL"):
+        # На Vercel файловая система только для чтения, писать можно лишь в /tmp.
+        # Такая база временная: данные пропадают при перезапуске функции.
+        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:////tmp/expense_management.db"
+    else:
+        (BASE_DIR / "instance").mkdir(exist_ok=True)
 
     db.init_app(app)
     login_manager.init_app(app)

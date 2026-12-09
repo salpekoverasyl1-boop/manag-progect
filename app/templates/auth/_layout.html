@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth">
+  <section class="auth-brand" aria-hidden="true">
+    <span class="brand-mark brand-mark-lg">₸</span>
+    <p class="auth-pitch">Доходы, расходы и остаток вашего бизнеса в одном месте.</p>
+    <ul class="auth-receipt">
+      <li><span>Продажи за день</span><b class="income">+184 500 ₸</b></li>
+      <li><span>Аренда точки</span><b class="expense">−120 000 ₸</b></li>
+      <li><span>Поставщик, мука</span><b class="expense">−46 300 ₸</b></li>
+      <li class="total"><span>Остаток</span><b>18 200 ₸</b></li>
+    </ul>
+  </section>
+  <section class="auth-form">
+    {% block form %}{% endblock %}
+  </section>
+</div>
+{% endblock %}
