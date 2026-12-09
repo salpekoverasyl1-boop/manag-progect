@@ -98,9 +98,19 @@ tr.total td { font-weight: 700; }
 
 .balance { margin-bottom: 24px; }
 .nav { overflow-y: auto; }
-.page { min-width: 0; }
 .stats strong { font-size: clamp(16px, 1.6vw, 20px); overflow-wrap: anywhere; }
-.balance > * { min-width: 0; }
-.flow-legend dd { font-size: clamp(14px, 1.4vw, 18px); }
 .chart-box canvas { max-width: 100%; }
-.balance-sum { font-size: clamp(30px, 4.2vw, 56px); }
+.notice { padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; font-weight: 600; background: var(--surface); box-shadow: var(--shadow); }
+.notice-ok { border-left: 4px solid var(--in); }
+.notice-warn { border-left: 4px solid var(--out); background: var(--out-soft); }
+/* На телефоне в нижней панели 10 разделов: листаем её вбок */
+@media (max-width: 720px) {
+  .nav { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: 0 0 64px; }
+  .nav a[aria-current="page"]::before { top: 0; }
+  .rail-foot { flex: 0 0 auto; }
+  .theme-toggle, .me-out { flex: 0 0 52px; }
+  .rail-foot .me { flex: 0 0 auto; }
+  .page-head .actions { width: 100%; }
+}

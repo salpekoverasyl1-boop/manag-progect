@@ -12,9 +12,10 @@
 {% block content %}
 {% set flow = (income or 0) + (expense or 0) %}
 {% set in_share = ((income or 0) / flow * 100) if flow else 50 %}
-<header class="page-head">
-  <div>
-    <h1>Здравствуйте, {{ current_user.username }}</h1>
+{% set balance_chars = money(total_balance).split(",")[0]|length %}
+<header class="page-head enter" style="--i: 1">
+  <div class="page-head-text">
+    <h1>Здравствуйте, <span class="greet-name" title="{{ current_user.username }}">{{ current_user.username }}</span></h1>
     <p class="muted">{{ month_name }}: вот что происходит с деньгами вашего бизнеса.</p>
   </div>
   <div class="actions">
@@ -23,19 +24,19 @@
   </div>
 </header>
 
-{% if recurring_created %}<div class="flash flash-success">Добавлено регулярных платежей: {{ recurring_created }}.</div>{% endif %}
+{% if recurring_created %}<div class="notice notice-ok">Добавлено регулярных платежей: {{ recurring_created }}.</div>{% endif %}
 {% for r in alerts %}
-<div class="flash flash-error">
+<div class="notice notice-warn">
   ⚠ {{ r.budget.category.label if r.budget.category else 'Общий бюджет' }}:
   {% if r.status == 'over' %}лимит превышен на {{ (-r.left)|money }}{% else %}израсходовано {{ r.percent }}% лимита{% endif %}.
   <a href="{{ url_for('budget.index') }}">К бюджету</a>
 </div>
 {% endfor %}
 
-<section class="balance" aria-label="Деньги на счетах">
+<section class="balance enter" style="--i: 0" aria-label="Деньги на счетах">
   <div class="balance-main">
     <span class="balance-label">Деньги на счетах</span>
-    <p class="balance-sum {{ 'is-negative' if total_balance < 0 }}">
+    <p class="balance-sum {{ 'is-negative' if total_balance < 0 }}" style="--chars: {{ balance_chars }}">
       {{ bigmoney(total_balance) }}<span class="tenge">{{ current_user.cur }}</span>
     </p>
   </div>
