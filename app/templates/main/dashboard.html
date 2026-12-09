@@ -4,19 +4,22 @@
 {% block content %}
 {% set flow = (income or 0) + (expense or 0) %}
 {% set in_share = ((income or 0) / flow * 100) if flow else 50 %}
+{# Сколько знаков в целой части остатка: по нему подбирается размер шрифта,
+   чтобы и 5 000 ₸, и 9 999 999 999 ₸ помещались в карточку без обрезки. #}
+{% set balance_chars = money(balance).split(",")[0]|length %}
 
-<header class="page-head">
-  <div>
-    <h1>Здравствуйте, {{ current_user.username }}</h1>
+<header class="page-head enter" style="--i: 1">
+  <div class="page-head-text">
+    <h1>Здравствуйте, <span class="greet-name" title="{{ current_user.username }}">{{ current_user.username }}</span></h1>
     <p class="muted">Вот что происходит с деньгами вашего бизнеса.</p>
   </div>
   <a class="btn" href="{{ url_for('operations.index') }}">+ Новая операция</a>
 </header>
 
-<section class="balance" aria-label="Остаток">
+<section class="balance enter" style="--i: 0" aria-label="Остаток">
   <div class="balance-main">
     <span class="balance-label">Остаток</span>
-    <p class="balance-sum {{ 'is-negative' if balance < 0 }}">
+    <p class="balance-sum {{ 'is-negative' if balance < 0 }}" style="--chars: {{ balance_chars }}">
       {{ bigmoney(balance) }}<span class="tenge">₸</span>
     </p>
   </div>
@@ -40,7 +43,7 @@
   </div>
 </section>
 
-<section class="panel">
+<section class="panel enter" style="--i: 2">
   <div class="panel-head">
     <h2>Последние операции</h2>
     {% if operations %}<a href="{{ url_for('operations.index') }}">Все операции</a>{% endif %}
@@ -49,11 +52,13 @@
   {% if operations %}
   <ul class="ledger">
     {% for op in operations %}
-    <li class="ledger-row">
+    {% set long_sum = op.amount >= 10000000 %}
+    <li class="ledger-row {{ 'is-long' if long_sum }}">
       {{ datechip(op.date) }}
       <div class="ledger-what">
-        <strong>{{ op.category.name if op.category else "Без категории" }}</strong>
-        {% if op.comment %}<span class="muted">{{ op.comment }}</span>{% endif %}
+        {% set cat = op.category.name if op.category else "Без категории" %}
+        <strong title="{{ cat }}">{{ cat }}</strong>
+        {% if op.comment %}<span class="muted" title="{{ op.comment }}">{{ op.comment }}</span>{% endif %}
       </div>
       <span class="ledger-sum {{ op.kind }}">{{ "+" if op.kind == "income" else "−" }}{{ money(op.amount) }} ₸</span>
     </li>
