@@ -113,12 +113,13 @@
 {% block scripts %}
 {% if pie_values %}
 <script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 <script>
   new Chart(document.getElementById("pie"), {
     type: "doughnut",
     data: {
       labels: {{ pie_labels|tojson }},
-      datasets: [{ data: {{ pie_values|tojson }}, backgroundColor: {{ pie_colors|tojson }} }]
+      datasets: [{ data: {{ pie_values|tojson }}, backgroundColor: mono.shades({{ pie_values|length }}), borderColor: mono.surface(), borderWidth: 2 }]
     },
     options: { plugins: { legend: { position: "right" } }, maintainAspectRatio: false }
   });
