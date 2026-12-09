@@ -20,7 +20,11 @@
    .venv\Scripts\activate
 3. Установите зависимости:
    pip install -r requirements.txt
-4. Запустите приложение:
+4. Создайте файл `.env` из шаблона и задайте `SECRET_KEY`:
+   copy .env.example .env
+   python -c "import secrets; print(secrets.token_hex(32))"
+   Вставьте полученную строку в `.env` вместо значения `SECRET_KEY`.
+5. Запустите приложение:
    python run.py
 
 Откройте адрес: http://127.0.0.1:5000

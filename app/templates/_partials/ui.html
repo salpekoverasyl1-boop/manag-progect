@@ -1,0 +1,27 @@
+{# Общие макросы оформления #}
+{% macro money(value) -%}
+  {{ "{:,.2f}".format(value or 0)|replace(",", "\u00a0")|replace(".", ",") }}
+{%- endmacro %}
+
+{# Крупная сумма: целая часть отдельно от тиынов #}
+{% macro bigmoney(value) -%}
+  {%- set parts = money(value).split(",") -%}
+  {{ parts[0] }}<span class="cents">,{{ parts[1] }}</span>
+{%- endmacro %}
+
+{% set MONTHS = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"] %}
+
+{% macro datechip(d) -%}
+  <span class="datechip"><b>{{ d.day }}</b><small>{{ MONTHS[d.month - 1] }}</small></span>
+{%- endmacro %}
+
+{% macro empty(title, text, action_url=None, action_label=None) -%}
+<div class="empty">
+  <div class="empty-art" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+  <h2>{{ title }}</h2>
+  <p>{{ text }}</p>
+  {% if action_url %}<a class="btn" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>
+{%- endmacro %}

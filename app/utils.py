@@ -259,7 +259,8 @@ def add_missing_columns():
                 if col.default is not None and getattr(col.default, "is_scalar", False):
                     val = col.default.arg
                     if isinstance(val, bool):
-                        val = int(val)
+                        # PostgreSQL не принимает 1/0 для BOOLEAN, SQLite — понимает
+                        val = ("TRUE" if val else "FALSE") if engine.dialect.name == "postgresql" else int(val)
                     default = f" DEFAULT '{val}'" if isinstance(val, str) else f" DEFAULT {val}"
                 conn.execute(text(f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" {coltype}{default}'))
 

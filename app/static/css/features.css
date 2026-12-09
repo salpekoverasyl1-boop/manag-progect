@@ -97,3 +97,13 @@ tr.total td { font-weight: 700; }
   .topbar, .filters, .actions, .flash { display: none !important; }
   body { background: #fff; }
 }
+
+/* Мобильная нижняя панель: разделов стало девять, поэтому её можно листать вбок */
+@media (max-width: 720px) {
+  .nav { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { flex: 0 0 68px; scroll-snap-align: start; white-space: nowrap; }
+  .nav a[aria-current="page"]::before { top: 0; }
+  .rail-foot { flex: 0 0 auto; }
+  .rail-foot .theme-toggle, .rail-foot .me { flex: 0 0 56px; }
+}
