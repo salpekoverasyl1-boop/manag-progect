@@ -12,6 +12,7 @@
     {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
   </div>
   {% endfor %}
+  <label class="check">{{ form.remember() }} {{ form.remember.label.text }}</label>
   {{ form.submit(class="btn btn-block") }}
 </form>
 <p class="muted switch">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a></p>

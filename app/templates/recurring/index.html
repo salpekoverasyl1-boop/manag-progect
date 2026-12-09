@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Регулярные платежи — Мои деньги{% endblock %}
+{% block content %}
+<h1>Регулярные платежи</h1>
+<p class="muted">Аренда, зарплата, подписки: операция создаётся сама, когда наступает дата.</p>
+
+{% if items %}
+<div class="table-wrap">
+<table>
+  <tr><th>Название</th><th>Категория</th><th>Период</th><th>Следующая дата</th><th class="num">Сумма</th><th></th></tr>
+  {% for r in items %}
+  <tr class="{{ 'paused' if not r.active }}">
+    <td>{{ r.name }}{% if not r.active %} <span class="badge">пауза</span>{% endif %}</td>
+    <td>{{ r.category.label if r.category else '—' }}</td>
+    <td>{{ periods[r.period] }}</td>
+    <td>{{ r.next_date.strftime('%d.%m.%Y') }}</td>
+    <td class="num {{ r.kind }}">{{ "+" if r.kind == "income" else "−" }}{{ r.amount|money }}</td>
+    <td class="row-actions">
+      <form method="post" action="{{ url_for('recurring.toggle', rec_id=r.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link" title="{{ 'Пауза' if r.active else 'Возобновить' }}">{{ '⏸' if r.active else '▶' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('recurring.delete', rec_id=r.id) }}" data-confirm="Удалить шаблон «{{ r.name }}»?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link danger" title="Удалить">✕</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}
+<p class="muted">Шаблонов пока нет.</p>
+{% endif %}
+
+<form class="card form-grid" method="post" action="{{ url_for('recurring.create') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2 class="wide">Новый регулярный платёж</h2>
+  <div class="kind-switch wide">
+    <label><input type="radio" name="kind" value="expense" checked> Расход</label>
+    <label><input type="radio" name="kind" value="income"> Доход</label>
+  </div>
+  <label>Название <input type="text" name="name" maxlength="64" required placeholder="Аренда офиса"></label>
+  <label>Сумма <input type="text" name="amount" inputmode="decimal" required></label>
+  <label>Период <select name="period">{% for k, v in periods.items() %}<option value="{{ k }}" {{ 'selected' if k == 'monthly' }}>{{ v }}</option>{% endfor %}</select></label>
+  <label>Первая дата <input type="date" name="next_date" value="{{ today }}"></label>
+  <label>Категория
+    <select name="category_id" data-kind-filter>
+      <option value="">Без категории</option>
+      {% for c in categories %}<option value="{{ c.id }}" data-kind="{{ c.kind }}">{{ c.label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Счёт
+    <select name="account_id">
+      <option value="">Не указан</option>
+      {% for a in accounts %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="wide actions"><button class="btn" type="submit">Добавить</button></div>
+</form>
+{% endblock %}

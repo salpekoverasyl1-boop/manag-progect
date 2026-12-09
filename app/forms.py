@@ -1,11 +1,12 @@
 from flask_wtf import FlaskForm
-from wtforms import PasswordField, StringField, SubmitField
+from wtforms import BooleanField, PasswordField, StringField, SubmitField
 from wtforms.validators import DataRequired, Email, EqualTo, Length
 
 
 class LoginForm(FlaskForm):
-    username = StringField("Логин", validators=[DataRequired()])
+    username = StringField("Логин или почта", validators=[DataRequired()])
     password = PasswordField("Пароль", validators=[DataRequired()])
+    remember = BooleanField("Запомнить меня")
     submit = SubmitField("Войти")
 
 

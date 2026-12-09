@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Календарь — Мои деньги{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Календарь</h1>
+  <nav class="month-nav">
+    <a href="{{ url_for('reports.calendar', month=prev_month) }}">←</a>
+    <strong>{{ month_name }}</strong>
+    <a href="{{ url_for('reports.calendar', month=next_month) }}">→</a>
+  </nav>
+</div>
+<div class="calendar">
+  {% for wd in ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] %}<div class="cal-head">{{ wd }}</div>{% endfor %}
+  {% for week in weeks %}{% for day in week %}
+    {% if day == 0 %}<div class="cal-day empty"></div>
+    {% else %}
+      {% set iso = '%04d-%02d-%02d'|format(year, mon, day) %}
+      <a class="cal-day {{ 'today' if today.isoformat() == iso }}" href="{{ url_for('operations.index', date_from=iso, date_to=iso) }}">
+        <span class="cal-num">{{ day }}</span>
+        {% if day in daily %}
+          {% if daily[day][0] %}<span class="income">+{{ daily[day][0]|money('') }}</span>{% endif %}
+          {% if daily[day][1] %}<span class="expense">−{{ daily[day][1]|money('') }}</span>{% endif %}
+        {% endif %}
+      </a>
+    {% endif %}
+  {% endfor %}{% endfor %}
+</div>
+{% endblock %}

@@ -4,6 +4,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 from app import db
 from app.forms import LoginForm, RegisterForm
 from app.models import User
+from app.utils import seed_user
 
 bp = Blueprint("auth", __name__)
 
@@ -14,9 +15,12 @@ def login():
         return redirect(url_for("main.dashboard"))
     form = LoginForm()
     if form.validate_on_submit():
-        user = User.query.filter_by(username=form.username.data).first()
+        login = form.username.data.strip()
+        user = User.query.filter(
+            (User.username == login) | (User.email == login.lower())
+        ).first()
         if user and user.check_password(form.password.data):
-            login_user(user)
+            login_user(user, remember=form.remember.data)
             return redirect(url_for("main.dashboard"))
         flash("Неверный логин или пароль.", "error")
     return render_template("auth/login.html", form=form)
@@ -33,10 +37,11 @@ def register():
         ).first():
             flash("Такой логин или почта уже заняты.", "error")
         else:
-            user = User(username=form.username.data, email=form.email.data)
+            user = User(username=form.username.data.strip(), email=form.email.data.strip().lower())
             user.set_password(form.password.data)
             db.session.add(user)
             db.session.commit()
+            seed_user(user)  # стандартные категории и счета
             flash("Аккаунт создан. Теперь войдите.", "success")
             return redirect(url_for("auth.login"))
     return render_template("auth/register.html", form=form)

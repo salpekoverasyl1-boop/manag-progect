@@ -1,10 +1,67 @@
 {% extends "base.html" %}
-{% from "_partials/ui.html" import empty with context %}
+{% block title %}Категории — Мои деньги{% endblock %}
+{% macro cat_table(cats) %}
+<div class="table-wrap">
+<table>
+  <tr><th>Категория</th><th class="num">Операций</th><th class="num">Сумма за всё время</th><th></th></tr>
+  {% for c in cats %}
+  {% set st = stats.get(c.id, (0, 0)) %}
+  <tr>
+    <td><span class="dot" style="background: {{ c.color }}"></span>{{ c.label }}</td>
+    <td class="num">{{ st[0] }}</td>
+    <td class="num">{{ st[1]|money }}</td>
+    <td class="row-actions">
+      <a href="{{ url_for('operations.index', category=c.id) }}" title="Операции">☰</a>
+      <a href="{{ url_for('categories.edit', cat_id=c.id) }}" title="Изменить">✎</a>
+      <form method="post" action="{{ url_for('categories.delete', cat_id=c.id) }}" data-confirm="Удалить категорию «{{ c.name }}»? Операции останутся без категории.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link danger" title="Удалить">✕</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4" class="muted">Пока нет категорий.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endmacro %}
 {% block content %}
-<header class="page-head">
-  <h1>{{ title }}</h1>
-</header>
-<section class="panel">
-  {{ empty("Раздел скоро появится", "Здесь можно будет завести свои категории: аренда, зарплаты, продажи и другие.") }}
-</section>
+<div class="page-head">
+  <h1>Категории</h1>
+  <form method="post" action="{{ url_for('categories.add_defaults') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-light" type="submit" title="Добавит только те, которых у вас ещё нет">Добавить стандартный набор ({{ defaults_count }})</button>
+  </form>
+</div>
+
+<form class="card form-grid" method="post" action="{{ url_for('categories.create') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2 class="wide">Новая категория</h2>
+  <label>Название <input type="text" name="name" maxlength="64" required></label>
+  <label>Тип
+    <select name="kind"><option value="expense">Расход</option><option value="income">Доход</option></select>
+  </label>
+  <label>Иконка <input type="text" name="icon" maxlength="8" placeholder="Например, 🛒"></label>
+  <label>Цвет <input type="color" name="color" value="#2f5bd3"></label>
+  <div class="wide actions"><button class="btn" type="submit">Добавить</button></div>
+</form>
+
+<h2>Расходы</h2>
+{{ cat_table(expense_cats) }}
+<h2>Доходы</h2>
+{{ cat_table(income_cats) }}
+
+{% if categories|length > 1 %}
+<form class="card form-grid" method="post" action="{{ url_for('categories.merge') }}" data-confirm="Объединить категории? Первая будет удалена, её операции перейдут во вторую.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2 class="wide">Объединить категории</h2>
+  <label>Перенести всё из
+    <select name="source">{% for c in categories %}<option value="{{ c.id }}">{{ c.label }} ({{ 'доход' if c.kind == 'income' else 'расход' }})</option>{% endfor %}</select>
+  </label>
+  <label>в
+    <select name="target">{% for c in categories %}<option value="{{ c.id }}">{{ c.label }} ({{ 'доход' if c.kind == 'income' else 'расход' }})</option>{% endfor %}</select>
+  </label>
+  <div class="wide actions"><button class="btn" type="submit">Объединить</button></div>
+</form>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Изменить категорию — Мои деньги{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h1>Изменить категорию</h1>
+  <p class="muted">Тип: {{ 'доход' if cat.kind == 'income' else 'расход' }}</p>
+  <form method="post" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Название <input type="text" name="name" maxlength="64" required value="{{ cat.name }}"></label>
+    <label>Иконка <input type="text" name="icon" maxlength="8" value="{{ cat.icon or '' }}"></label>
+    <label>Цвет <input type="color" name="color" value="{{ cat.color or '#6b7a8f' }}"></label>
+    <div class="wide actions">
+      <button class="btn" type="submit">Сохранить</button>
+      <a class="btn btn-light" href="{{ url_for('categories.index') }}">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
