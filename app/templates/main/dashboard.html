@@ -14,9 +14,9 @@
   <a class="btn btn-light" href="{{ url_for('reports.calendar') }}">Календарь</a>
 </div>
 
-{% if recurring_created %}<div class="flash flash-success">Добавлено регулярных платежей: {{ recurring_created }}.</div>{% endif %}
+{% if recurring_created %}<div class="notice notice-ok">Добавлено регулярных платежей: {{ recurring_created }}.</div>{% endif %}
 {% for r in alerts %}
-<div class="flash flash-error">
+<div class="notice notice-warn">
   ⚠ {{ r.budget.category.label if r.budget.category else 'Общий бюджет' }}:
   {% if r.status == 'over' %}лимит превышен на {{ (-r.left)|money }}{% else %}израсходовано {{ r.percent }}% лимита{% endif %}.
   <a href="{{ url_for('budget.index') }}">К бюджету</a>

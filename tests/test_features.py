@@ -1,8 +1,11 @@
 """Сквозные проверки основных функций. Запуск: python -m pytest tests"""
 import io
+import os
 from datetime import date, timedelta
 
 import pytest
+
+os.environ.setdefault("SECRET_KEY", "test-secret")
 
 from app import create_app, db
 from app.models import Account, Budget, Category, Goal, Operation, Recurring, Transfer, User

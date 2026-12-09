@@ -107,3 +107,8 @@ tr.total td { font-weight: 700; }
   .rail-foot { flex: 0 0 auto; }
   .rail-foot .theme-toggle, .rail-foot .me { flex: 0 0 56px; }
 }
+
+/* Предупреждения на главной остаются на месте, в отличие от всплывающих уведомлений */
+.notice { padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; font-weight: 600; background: var(--surface); box-shadow: var(--shadow); }
+.notice-ok { border-left: 4px solid var(--in); }
+.notice-warn { border-left: 4px solid var(--out); background: var(--out-soft); }
