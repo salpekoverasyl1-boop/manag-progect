@@ -112,3 +112,17 @@ tr.total td { font-weight: 700; }
 .notice { padding: 12px 16px; border-radius: var(--radius); margin-bottom: 12px; font-weight: 600; background: var(--surface); box-shadow: var(--shadow); }
 .notice-ok { border-left: 3px solid var(--ink); }
 .notice-warn { border-left: 3px solid var(--danger); background: var(--surface); }
+
+/* Выписка Kaspi */
+.card h2.howto { margin-top: 28px; }
+.page-head form { margin: 0; }
+.page-head button.btn-light { background: var(--surface); color: var(--ink); }
+.assign select { width: 100%; }
+@media (max-width: 720px) {
+  /* Выбор категории иначе уезжает за край экрана: переносим его под сумму */
+  .assign tr { display: grid; grid-template-columns: 1fr auto; }
+  .assign tr:first-child, .assign .count { display: none; }
+  .assign td:last-child { grid-column: 1 / -1; padding-top: 0; }
+  .assign tr:nth-child(2) td { border-top: 0; }
+  .assign td:not(:last-child) { border-bottom: 0; }
+}

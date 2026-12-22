@@ -6,12 +6,14 @@
   <div class="actions">
     <a class="btn" href="{{ url_for('operations.create', kind='expense') }}">− Расход</a>
     <a class="btn btn-green" href="{{ url_for('operations.create', kind='income') }}">+ Доход</a>
+    <a class="btn btn-light" href="{{ url_for('kaspi.upload') }}">Выписка Kaspi</a>
     <a class="btn btn-light" href="{{ url_for('operations.export_csv', **args) }}">Экспорт CSV</a>
     <a class="btn btn-light" href="{{ url_for('operations.import_csv') }}">Импорт CSV</a>
   </div>
 </div>
 
 <form class="card filters" method="get">
+  {% if args.batch %}<input type="hidden" name="batch" value="{{ args.batch }}">{% endif %}
   <label>Тип
     <select name="kind">
       <option value="">Все</option>

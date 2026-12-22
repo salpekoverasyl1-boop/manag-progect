@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Выписка загружена — Мои деньги{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Выписка загружена</h1>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('operations.index', batch=batch) }}">Посмотреть операции</a>
+    <form method="post" action="{{ url_for('kaspi.undo', batch=batch) }}" data-confirm="Удалить все операции из этой загрузки?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-light" type="submit">Отменить загрузку</button>
+    </form>
+  </div>
+</div>
+{% if info.date_from %}<p class="muted">Операции с {{ info.date_from }} по {{ info.date_to }}.</p>{% endif %}
+
+<div class="stats">
+  <div class="card"><span class="muted">Добавлено</span><strong>{{ count }}</strong></div>
+  <div class="card"><span class="muted">Доходы</span><strong class="income">{{ income|money }}</strong></div>
+  <div class="card"><span class="muted">Расходы</span><strong class="expense">{{ expense|money }}</strong></div>
+  <div class="card"><span class="muted">Разница</span><strong>{{ (income - expense)|money }}</strong></div>
+</div>
+
+{% if info.mismatch %}<div class="notice notice-warn">Операции не сходятся с остатком в выписке на {{ info.mismatch|replace("-", "")|money }}. Возможно, часть строк не распозналась или платёж ещё не подтверждён банком. Сверьте список с выпиской.</div>{% endif %}
+{% if info.own %}<p class="muted">Пропущено переводов между своими счетами: {{ info.own }}.</p>{% endif %}
+{% if info.duplicates %}<p class="muted">Уже были загружены раньше: {{ info.duplicates }}.</p>{% endif %}
+
+{% if pending %}
+<h2>Укажите категории</h2>
+<p class="muted">Для этих операций категория не подобралась. Выберите её один раз, и в следующих выписках она подставится сама.</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="table-wrap">
+  <table class="assign">
+    <tr><th>От кого или куда</th><th class="num">Операций</th><th class="num">Сумма</th><th>Категория</th></tr>
+    {% for g in pending %}
+    <tr>
+      <td>{{ g.party or "Без описания" }}</td>
+      <td class="num count">{{ g.count }}</td>
+      <td class="num {{ g.kind }}">{{ "+" if g.kind == "income" else "−" }}{{ g.total|money }}</td>
+      <td>
+        <input type="hidden" name="kind" value="{{ g.kind }}">
+        <input type="hidden" name="party" value="{{ g.party }}">
+        <select name="category_id" aria-label="Категория: {{ g.party or 'без описания' }}">
+          <option value="">Не выбрана</option>
+          {% for c in categories if c.kind == g.kind %}<option value="{{ c.id }}">{{ c.label }}</option>{% endfor %}
+        </select>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  <div class="page-foot"><button class="btn" type="submit">Сохранить категории</button></div>
+</form>
+{% else %}
+<div class="notice notice-ok">У всех операций есть категория.</div>
+{% endif %}
+{% endblock %}
