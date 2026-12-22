@@ -75,6 +75,8 @@ class Operation(db.Model):
     category_id = db.Column(db.Integer, db.ForeignKey("category.id"))
     account_id = db.Column(db.Integer, db.ForeignKey("account.id"))
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    import_batch = db.Column(db.String(32))  # загрузка выписки, из которой пришла операция
+    import_key = db.Column(db.String(64))  # отпечаток строки выписки, защищает от дублей
 
     category = db.relationship("Category")
     account = db.relationship("Account")

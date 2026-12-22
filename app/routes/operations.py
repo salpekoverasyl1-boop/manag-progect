@@ -25,7 +25,7 @@ SORTS = {
     "amount_desc": (Operation.amount.desc(),),
     "amount_asc": (Operation.amount.asc(),),
 }
-FILTER_KEYS = ["kind", "category", "account", "date_from", "date_to", "q", "min", "max", "sort"]
+FILTER_KEYS = ["kind", "category", "account", "date_from", "date_to", "q", "min", "max", "sort", "batch"]
 
 
 def filtered_query(args):
@@ -43,6 +43,8 @@ def filtered_query(args):
         q = q.filter(Operation.date >= d)
     if d := parse_date(args.get("date_to")):
         q = q.filter(Operation.date <= d)
+    if batch := args.get("batch"):
+        q = q.filter(Operation.import_batch == batch)
     if text := args.get("q", "").strip():
         like = f"%{text}%"
         q = q.filter(or_(Operation.comment.ilike(like), Operation.counterparty.ilike(like)))

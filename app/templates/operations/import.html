@@ -4,6 +4,7 @@
 <div class="card form-card">
   <h1>Импорт операций из CSV</h1>
   <p class="muted">Столбцы по порядку: {{ header|join("; ") }}. Разделитель — точка с запятой или запятая. Дата в формате ГГГГ-ММ-ДД, тип — «доход» или «расход». Новые категории создадутся сами. Файл, выгруженный через «Экспорт CSV», подходит без изменений.</p>
+  <p class="muted">Выписку из Kaspi загружайте на <a href="{{ url_for('kaspi.upload') }}">отдельной странице</a>.</p>
   <form method="post" enctype="multipart/form-data" class="form-grid">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label class="wide">Файл <input type="file" name="file" accept=".csv,text/csv" required></label>

@@ -47,7 +47,7 @@
     </a>
     <nav class="nav" aria-label="Основное меню">
       <a href="{{ url_for('main.dashboard') }}" {% if section == 'main' %}aria-current="page"{% endif %}>{{ icon('home') }}<span>Главная</span></a>
-      <a href="{{ url_for('operations.index') }}" {% if section == 'operations' %}aria-current="page"{% endif %}>{{ icon('ops') }}<span>Операции</span></a>
+      <a href="{{ url_for('operations.index') }}" {% if section in ('operations', 'kaspi') %}aria-current="page"{% endif %}>{{ icon('ops') }}<span>Операции</span></a>
       <a href="{{ url_for('categories.index') }}" {% if section == 'categories' %}aria-current="page"{% endif %}>{{ icon('cat') }}<span>Категории</span></a>
       <a href="{{ url_for('budget.index') }}" {% if section == 'budget' %}aria-current="page"{% endif %}>{{ icon('budget') }}<span>Бюджет</span></a>
       <a href="{{ url_for('accounts.index') }}" {% if section == 'accounts' %}aria-current="page"{% endif %}>{{ icon('acc') }}<span>Счета</span></a>

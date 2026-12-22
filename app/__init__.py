@@ -43,6 +43,7 @@ def create_app(config_class=Config):
     from app.routes.budget import bp as budget_bp
     from app.routes.categories import bp as categories_bp
     from app.routes.goals import bp as goals_bp
+    from app.routes.kaspi import bp as kaspi_bp
     from app.routes.main import bp as main_bp
     from app.routes.operations import bp as operations_bp
     from app.routes.profile import bp as profile_bp
@@ -52,6 +53,7 @@ def create_app(config_class=Config):
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(operations_bp, url_prefix="/operations")
+    app.register_blueprint(kaspi_bp, url_prefix="/operations/kaspi")
     app.register_blueprint(categories_bp, url_prefix="/categories")
     app.register_blueprint(budget_bp, url_prefix="/budget")
     app.register_blueprint(accounts_bp, url_prefix="/accounts")

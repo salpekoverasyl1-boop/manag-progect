@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Выписка Kaspi — Мои деньги{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h1>Выписка Kaspi</h1>
+  <p class="muted">Загрузите файл, и приложение само разложит операции на доходы и расходы и подберёт категории. Одну и ту же выписку можно загружать повторно: дублей не будет.</p>
+  <form method="post" enctype="multipart/form-data" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="wide">Файл: PDF, Excel или 1С, до 4 МБ <input type="file" name="file" accept=".pdf,.xlsx,.txt" required></label>
+    <label class="wide">На какой счёт записать
+      <select name="account_id">
+        {% if not kaspi_account %}<option value="new">Создать счёт «Kaspi»</option>{% endif %}
+        {% for a in accounts %}<option value="{{ a.id }}" {{ 'selected' if kaspi_account and a.id == kaspi_account.id }}>{{ a.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="check wide"><input type="checkbox" name="skip_own" value="1" checked> Пропустить переводы между своими счетами и депозитом</label>
+    <div class="wide actions">
+      <button class="btn" type="submit">Загрузить</button>
+      <a class="btn btn-light" href="{{ url_for('operations.index') }}">Отмена</a>
+    </div>
+  </form>
+  <h2 class="howto">Где взять выписку</h2>
+  <p class="muted"><strong>Kaspi Gold:</strong> приложение Kaspi.kz, «Мой Банк», Kaspi Gold, «Выписка». Выберите период и скачайте PDF.</p>
+  <p class="muted"><strong>Kaspi Pay:</strong> приложение Kaspi Pay, «Мой Банк», нужный счёт, выписка. Лучше выбрать Excel или 1С.</p>
+</div>
+{% endblock %}
