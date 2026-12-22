@@ -186,7 +186,8 @@ def parse_pdf_text(text):
     if len(balances) >= 2:
         st.closing = balances[-1][1]
         net = sum((r.amount if r.kind == "income" else -r.amount for r in st.rows), Decimal(0))
-        st.mismatch = st.closing - balances[0][1] - net
+        # Остаток на конец бывает и в шапке, поэтому берём последнюю пару: начало и конец периода
+        st.mismatch = st.closing - balances[-2][1] - net
     return st
 
 
