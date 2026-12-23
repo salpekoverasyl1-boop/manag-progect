@@ -222,7 +222,7 @@ a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; text-decora
 .me-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 .me-out { color: var(--pine-muted); display: grid; place-items: center; padding: 4px; border-radius: var(--radius); transition: color 150ms ease, transform 160ms var(--ease-out); }
 
-.page { width: 100%; min-width: 0; max-width: 1040px; padding: 40px 48px 64px; }
+.page { width: 100%; min-width: 0; padding: 40px 48px 64px; }
 .no-shell .page { max-width: none; padding: 0; }
 
 .page-head {
