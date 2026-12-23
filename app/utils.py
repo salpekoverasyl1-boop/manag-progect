@@ -65,25 +65,37 @@ DEFAULT_CATEGORIES = [
 
 # ---------- деньги ----------
 
-def parse_amount(raw):
-    """'12 500,50' -> Decimal('12500.50'); None если не число или <= 0."""
-    if raw is None:
-        return None
-    cleaned = str(raw).replace(" ", "").replace(" ", "").replace(",", ".")
+# Больше не помещается в столбцы Numeric(12, 2)
+MAX_AMOUNT = Decimal("9999999999.99")
+
+
+def _to_decimal(raw):
+    """Строка -> Decimal без округления; None если не конечное число."""
+    cleaned = str(raw).replace(" ", "").replace("\u00a0", "").replace(",", ".").replace("−", "-")
     try:
-        value = Decimal(cleaned).quantize(Decimal("0.01"))
-    except (InvalidOperation, ValueError):
+        value = Decimal(cleaned)
+    except InvalidOperation:
         return None
-    return value if value > 0 else None
+    # Decimal понимает и "nan" с "inf", но хранить и сравнивать их нельзя
+    return value if value.is_finite() and abs(value) <= MAX_AMOUNT else None
+
+
+def parse_amount(raw):
+    """'12 500,50' -> Decimal('12500.50'); None если не число, <= 0 или слишком много."""
+    value = parse_number(raw) if raw else None
+    return value if value is not None and value > 0 else None
 
 
 def parse_number(raw):
     """Любое число, в том числе 0 и отрицательное; None если не число."""
-    cleaned = str(raw or "0").replace(" ", "").replace("\u00a0", "").replace(",", ".").replace("−", "-")
-    try:
-        return Decimal(cleaned).quantize(Decimal("0.01"))
-    except (InvalidOperation, ValueError):
-        return None
+    value = _to_decimal(raw or "0")
+    return None if value is None else value.quantize(Decimal("0.01"))
+
+
+def has_extra_decimals(raw):
+    """True, если после запятой больше двух значащих знаков: '10,555'."""
+    value = _to_decimal(raw)
+    return value is not None and value != value.quantize(Decimal("0.01"))
 
 
 def format_money(value, currency=""):

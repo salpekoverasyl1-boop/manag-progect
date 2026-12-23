@@ -233,3 +233,43 @@ def test_old_database_gets_new_columns(tmp_path):
         cols = {c["name"] for c in db.inspect(db.engine).get_columns("category")}
         assert {"color", "icon"} <= cols
         db.session.remove()
+
+
+def test_register_rejects_taken_login_and_email(client):
+    client.get("/auth/logout")
+    for login, email in [("other", "ERA@example.com"), ("other", " era@example.com "), ("era ", "new@example.com")]:
+        r = client.post("/auth/register", data=dict(username=login, email=email, password="secret1", password2="secret1"))
+        assert r.status_code == 200
+        assert "уже заняты" in r.get_data(as_text=True)
+    assert User.query.count() == 1
+
+
+def test_register_errors_in_russian(client):
+    client.get("/auth/logout")
+    html = client.post("/auth/register", data={}).get_data(as_text=True)
+    assert html.count("Заполните это поле.") == 4
+    html = client.post("/auth/register", data=dict(username="ab", email="abc", password="123", password2="123")).get_data(as_text=True)
+    assert "Проверьте адрес почты." in html and "не короче 6 символов" in html and "от 3 до 64" in html
+
+
+@pytest.mark.parametrize("amount", ["", "0", "-5", "abc", "nan", "inf", "10,555", "10000000000", "9" * 40])
+def test_bad_amount_is_rejected_and_form_keeps_input(client, amount):
+    rent = cat("Аренда помещения")
+    r = add_op(client, amount=amount, comment="Хлеб", category_id=rent.id)
+    html = r.get_data(as_text=True)
+    assert r.status_code == 200 and Operation.query.count() == 0
+    assert "Хлеб" in html and f'value="{rent.id}" data-kind="expense" selected' in html
+
+
+def test_amount_formats_accepted(client):
+    for amount in ["12 500,50", "0.01", "10.500", "9999999999.99"]:
+        assert add_op(client, amount=amount).status_code == 302
+    assert Operation.query.count() == 4
+
+
+def test_nan_is_rejected_everywhere(client):
+    assert client.post("/accounts/new", data=dict(name="Сейф", kind="cash", initial_balance="nan")).status_code < 500
+    assert client.post("/budget/save", data=dict(month="2026-12", limit_amount="nan")).status_code < 500
+    assert client.post("/goals/new", data=dict(name="Печь", target_amount="nan")).status_code < 500
+    assert client.get("/operations/?min=nan&max=inf").status_code == 200
+    assert client.get("/").status_code == 200

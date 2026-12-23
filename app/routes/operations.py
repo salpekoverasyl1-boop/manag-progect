@@ -10,6 +10,7 @@ from app import db
 from app.models import Account, Category, Operation
 from app.utils import (
     get_owned,
+    has_extra_decimals,
     parse_amount,
     parse_date,
     user_accounts,
@@ -62,7 +63,9 @@ def fill_operation(op, form):
         return "Выберите тип операции."
     amount = parse_amount(form.get("amount"))
     if amount is None:
-        return "Сумма должна быть числом больше нуля."
+        return "Сумма должна быть числом больше нуля и меньше 10 миллиардов."
+    if has_extra_decimals(form.get("amount")):
+        return "В сумме может быть не больше двух знаков после запятой."
     op_date = parse_date(form.get("date"))
     if op_date is None:
         return "Укажите дату."
@@ -87,8 +90,18 @@ def fill_operation(op, form):
 
 
 def form_context(op, title):
+    # После ошибки показываем то, что человек уже ввёл, а не пустую форму
+    values = request.form if request.method == "POST" else {
+        "kind": op.kind,
+        "amount": op.amount or "",
+        "date": op.date.isoformat() if op.date else "",
+        "category_id": op.category_id or "",
+        "account_id": op.account_id or "",
+        "counterparty": op.counterparty or "",
+        "comment": op.comment or "",
+    }
     return dict(
-        op=op,
+        values=values,
         title=title,
         categories=user_categories(current_user.id),
         accounts=user_accounts(current_user.id),
