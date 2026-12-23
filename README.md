@@ -12,22 +12,43 @@
 - `config.py` — конфигурация приложения
 - `run.py` — точка запуска
 
+Живой сайт: https://manag-progect.vercel.app
+
 ## Запуск
 
-1. Создайте виртуальное окружение:
-   python -m venv .venv
-2. Активируйте его:
-   .venv\Scripts\activate
-3. Установите зависимости:
-   pip install -r requirements.txt
-4. Создайте файл `.env` из шаблона и задайте `SECRET_KEY`:
-   copy .env.example .env
-   python -c "import secrets; print(secrets.token_hex(32))"
-   Вставьте полученную строку в `.env` вместо значения `SECRET_KEY`.
-5. Запустите приложение:
-   python run.py
+Нужны Git и Python 3.12 или новее.
 
-Откройте адрес: http://127.0.0.1:5000
+1. Скачайте проект:
+   ```
+   git clone https://github.com/salpekoverasyl1-boop/manag-progect.git
+   cd manag-progect
+   ```
+2. Создайте и активируйте виртуальное окружение.
+
+   Windows (командная строка):
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate
+   ```
+   macOS и Linux:
+   ```
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+3. Установите зависимости:
+   ```
+   pip install -r requirements.txt
+   ```
+4. Создайте файл `.env` из шаблона: `copy .env.example .env` на Windows, `cp .env.example .env` на macOS и Linux. Затем сгенерируйте ключ и вставьте его в `.env` вместо значения `SECRET_KEY`:
+   ```
+   python -c "import secrets; print(secrets.token_hex(32))"
+   ```
+5. Запустите приложение:
+   ```
+   python run.py
+   ```
+
+Откройте http://127.0.0.1:5000 и зарегистрируйтесь. База SQLite создастся сама в папке `instance/`.
 
 Старая база данных обновится сама: недостающие колонки добавятся при запуске.
 

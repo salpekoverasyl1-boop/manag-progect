@@ -37,7 +37,7 @@ def register():
         ).first():
             flash("Такой логин или почта уже заняты.", "error")
         else:
-            user = User(username=form.username.data.strip(), email=form.email.data.strip().lower())
+            user = User(username=form.username.data, email=form.email.data)
             user.set_password(form.password.data)
             db.session.add(user)
             db.session.commit()

@@ -6,25 +6,25 @@
   <form method="post" class="form-grid">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="kind-switch">
-      <label><input type="radio" name="kind" value="expense" {{ 'checked' if op.kind != 'income' }}> Расход</label>
-      <label><input type="radio" name="kind" value="income" {{ 'checked' if op.kind == 'income' }}> Доход</label>
+      <label><input type="radio" name="kind" value="expense" {{ 'checked' if values.kind != 'income' }}> Расход</label>
+      <label><input type="radio" name="kind" value="income" {{ 'checked' if values.kind == 'income' }}> Доход</label>
     </div>
-    <label>Сумма <input type="text" name="amount" inputmode="decimal" required autofocus value="{{ op.amount if op.amount else '' }}"></label>
-    <label>Дата <input type="date" name="date" required value="{{ op.date.isoformat() if op.date else '' }}"></label>
+    <label>Сумма <input type="text" name="amount" inputmode="decimal" required autofocus value="{{ values.amount }}"></label>
+    <label>Дата <input type="date" name="date" required value="{{ values.date }}"></label>
     <label>Категория
       <select name="category_id" data-kind-filter>
         <option value="">Без категории</option>
-        {% for c in categories %}<option value="{{ c.id }}" data-kind="{{ c.kind }}" {{ 'selected' if op.category_id == c.id }}>{{ c.label }}</option>{% endfor %}
+        {% for c in categories %}<option value="{{ c.id }}" data-kind="{{ c.kind }}" {{ 'selected' if values.category_id|string == c.id|string }}>{{ c.label }}</option>{% endfor %}
       </select>
     </label>
     <label>Счёт
       <select name="account_id">
         <option value="">Не указан</option>
-        {% for a in accounts %}<option value="{{ a.id }}" {{ 'selected' if op.account_id == a.id }}>{{ a.name }}</option>{% endfor %}
+        {% for a in accounts %}<option value="{{ a.id }}" {{ 'selected' if values.account_id|string == a.id|string }}>{{ a.name }}</option>{% endfor %}
       </select>
     </label>
-    <label>Контрагент <input type="text" name="counterparty" maxlength="120" value="{{ op.counterparty or '' }}" placeholder="Клиент или поставщик"></label>
-    <label class="wide">Комментарий <input type="text" name="comment" maxlength="255" value="{{ op.comment or '' }}"></label>
+    <label>Контрагент <input type="text" name="counterparty" maxlength="120" value="{{ values.counterparty }}" placeholder="Клиент или поставщик"></label>
+    <label class="wide">Комментарий <input type="text" name="comment" maxlength="255" value="{{ values.comment }}"></label>
     <div class="wide actions">
       <button class="btn" type="submit">Сохранить</button>
       <a class="btn btn-light" href="{{ url_for('operations.index') }}">Отмена</a>
